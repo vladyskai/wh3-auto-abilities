@@ -4545,7 +4545,7 @@ the questionnaire will offer. `key` order: base first, upgraded/summoned twins a
 | The Hand of Dust `wh3_dlc29_spell_bound_undeath_sulekhim_hand_of_dust` | `implemented (in-melee self)` | melee_self | When in melee: cast on self for now (nearest-ally picker later). | cd 28s · 14s · friend · ×2 uses · wind-up 1s · bound · questionnaire §2 #411 |
 | The Hochland Runefang `wh2_dlc13_weapon_abilities_hochland_runefang` | `implemented (in-melee self)` | melee_self | When in melee (and not fleeing): cast on self. | cd 120s · 24s · self · questionnaire §2 #190 |
 | The Horn of Kygor `wh2_main_item_abilities_the_horn_of_kygor` | `implemented (charge and in-melee)` | melee_self | When in melee (and not fleeing): cast on self. | cd 90s · 20s · self · questionnaire §2 #191 |
-| The Liber Mortis `wh2_dlc09_lord_abilities_the_liber_mortis` | `implemented (in-melee self)` | melee_self | When in melee: cast at own feet (existing ground-cast path). | cd 90s · 15s · ground · ×3 uses · questionnaire §2 #344 |
+| The Liber Mortis `wh2_dlc09_lord_abilities_the_liber_mortis` | `implemented (ally_ground_melee_best, round 221)` | ally_ground_melee_best | The ground under our unit in melee with the most value of our units in melee within 24 m, two units or more, within 130 m of the caster (round 221, user: "A, best melee spot"). | cd 90s · 15s · ground · ×3 uses · questionnaire §2 #344 |
 | The Loons of Eight Peaks `wh_dlc06_unit_abilities_the_loons_of_eight_peaks` | `implemented (approaching infantry, a clear path: enemy_wave_charge, round 210)` | melee_self | When armed and standing, releases the fanatics towards an enemy infantry unit that is coming closer and is 15 to 25 m away, when none of our units of more than one man stands in their path (84 m, widening from 4 m to 60 m each side). Single entities of ours do not count. | cd 30s · 12s · enemy ground · ×3 uses · questionnaire §2 #483 · **round 143 (2026-11-13):** open batch 2, user ruling "Fighting enemy, all three". · **round 209 (2026-11-22):** user, after checking them in battle: "They are really prone for friendly fire. We need a friendly fire check, yes." · **round 210 (2026-11-22):** user, after testing round 209: "They are not working as intended ... I would like to change them completely", then his own rule (standing caster, approaching infantry between 25 and 15 m, cast in that direction, no friendly unit that is not a single entity in the path). |
 | The Mace of Helsturm `wh_main_weapon_abilities_the_mace_of_helsturm` | `implemented (in-melee self - auto, trivial)` | melee_self | When in melee (and not fleeing): cast on self. | cd 90s · 40s · self · questionnaire §2 #192 |
 | The Nordland Runefang `wh2_dlc13_weapon_abilities_nordland_runefang` | `implemented (in-melee self)` | melee_self | When in melee (and not fleeing): cast on self. | cd 120s · 22s · self · questionnaire §2 #193 |
@@ -8890,3 +8890,34 @@ are byte-equal to round 219's trace: the speed fixes changed no cast. One rebase
 card no longer asks the caster to stand). Workbook v86 (51 trigger texts, 39 cards).
 
 **Not seen in game. Not measured yet:** what the polls cost now. **Still open:** the 5 s safety walk.
+
+### 10.98 Round 221 - The Liber Mortis on the best melee spot (2026-11-28)
+
+**Field (the user's campaign battle on the Workshop build, which writes no log):** "I think this ability does not
+activate when it should". The entry rode `melee_unwavering`: Arkhan himself in melee, cast on himself (questionnaire
+#344, "when in melee: cast at own feet"). Arkhan is a spellcaster who normally stands behind the line. The game's rows:
++40% physical resistance and +8 leadership for 15 s to our units within 35 m of the spot, the spot anywhere within
+150 m (`target_ground` true), 3 uses, 90 s recharge.
+
+**Options given:** A the best melee spot, B allies near Arkhan (the cast stays at his feet), C keep.
+**Ruling (2026-11-28):** "A, best melee spot".
+
+**Change:** NEW family `ally_ground_melee_best` (142 families, `melee_unwavering` 278 -> 277).
+`FOURTH.evaluate_ally_ground_melee_best`: every unit of ours in melee and not routing (the caster included) is a
+candidate spot when it is within 130 m of the caster (the range rule on 150 m). A spot counts our units in melee within
+24 m of it (70% of 35 m, edge to edge) and needs `FOURTH.MELEE_SPOT_MIN_UNITS` = 2 of them, the chosen unit included
+(the 2 is Claude's number, named to the user). The most live value wins, more units on a tie, then the closer spot.
+The cast is the ground form at the chosen unit's position. Pre-cast re-check (`ah_mode` "melee_spot"): the chosen unit
+still alive, still in melee, still inside 130 m. The entry keeps its default (armed).
+
+**Consequence:** Arkhan fighting alone no longer fires it.
+
+**Proof:** harness 219 full suite **8,693 checks / 0 failures**. RED on the pre-round snapshot: no cast while two of
+our units fight 60 m from an idle caster (GREEN: one ground cast under the closer one), the old unit-form cast on a
+caster in melee (GREEN: the ground form at his feet), one cast for a caster alone in melee (GREEN: none). Rebased
+pins: the `melee_unwavering` count 278 -> 277 (14 family pins, harness 92 0h, the two roster summaries), the
+`ally_range_real` field count 80 -> 81 (three), the allowed-wording table of harness 93 (one line added). The cast
+trace matches between the test build and the release script apart from the 3 probe casts. Workbook v87.
+
+**Not seen in game.** The release pack was NOT rebuilt: the Workshop build keeps the old rule until the user has
+fought a battle on the test pack.

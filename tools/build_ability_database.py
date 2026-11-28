@@ -795,6 +795,7 @@ def main():
         "verminking_wavering": "the unit itself (the ally is the trigger, not the target)",
         "wavering_self_or_ally": "the unit itself",
         "health_aura_ground": "the ground under the chosen ally (owner arm: at the caster)",
+        "ally_ground_melee_best": "the ground under the chosen unit in melee (the caster's own feet when it is the chosen unit)",
         "health_aura_self": "the caster",
         "health_aura_self_undead": "the caster",
         "health_aura_ally": "the chosen ally",

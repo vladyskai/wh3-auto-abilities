@@ -5,7 +5,7 @@ name, key(s), real mechanical EFFECT, RESTRICTIONS (targeting + the engine's inv
 invalid-usage / auto-deactivate flag names, quoted), RANGE (the game's own range columns **and** the
 trigger bound the mod actually uses), STATUS and the plain-English TRIGGER/logic.
 
-Generated 2026-11-28 16:21 by `tools/build_ability_database.py` (re-runnable; nothing hand-typed).
+Generated 2026-11-28 23:10 by `tools/build_ability_database.py` (re-runnable; nothing hand-typed).
 
 ## Sources merged (nothing invented)
 
@@ -53,7 +53,7 @@ rows carry one of those keys. The tracker's own status column counts **1036 impl
 
 | Trigger family (Lua) | Plain English (the mod's own tooltip sentence) | Entries | Keys |
 |---|---|---:|---:|
-| `melee_unwavering` | When armed, fires when this unit is in melee | 278 | 287 |
+| `melee_unwavering` | When armed, fires when this unit is in melee | 277 | 286 |
 | `enemy_ground_melee` | When armed, fires when an enemy in range is fighting in melee and the summon is placed on its ground | 72 | 83 |
 | `enemy_blob` | When armed and standing still, fires at the enemy infantry where the blast destroys the most value, when it hits enough soldiers and none of ours are near | 68 | 68 |
 | `enemy_wander` | When armed and standing still, fires at a standing enemy blob worth the most, with none of our units within the blast's wandering reach | 41 | 41 |
@@ -145,6 +145,7 @@ rows carry one of those keys. The tracker's own status column counts **1036 impl
 | `ally_lord_melee` | When armed, fires on the nearest Lord or Hero ally in melee | 1 | 1 |
 | `ally_value_melee` | When armed, fires on the most valuable ally in melee (never a missile unit) | 1 | 1 |
 | `heal_ground_best` | When armed, fires on the ground under the hurt unit (75% or less) with the most hurt units around it | 1 | 1 |
+| `ally_ground_melee_best` | When armed, fires on the ground under the unit in melee with the most value of our units in melee around it (two units or more) | 1 | 1 |
 | `slow_army` | When armed, fires when a fast enemy closes on any of our units, or this unit is in melee | 1 | 1 |
 | `self_moving` | When armed, fires when this unit is moving | 1 | 1 |
 | `self_shooting` | When armed, fires when this unit is shooting | 1 | 1 |
@@ -304,7 +305,7 @@ plain-English description of WHEN it fires; the **Trigger / logic** column gives
 ability rides. **Range** shows the game's own range columns and — where the mod gates a distance — the
 named trigger bound it uses (`floor(real x 0.7)`). **Restrictions** quotes the engine's own flag names.
 
-### `melee_unwavering` — 278 entries / 287 keys
+### `melee_unwavering` — 277 entries / 286 keys
 
 In melee AND not routing/wobbling. The read is fail-open: an unreadable morale read still rides the plain in-melee condition. Casts on the UNIT ITSELF.
 
@@ -546,7 +547,6 @@ In melee AND not routing/wobbling. The read is fail-open: an unreadable morale r
 | The Hammer of Harry | `wh3_pro11_weapon_abilities_the_hammer_of_harry` | Stance: rebirth; Cannot move (to self); Causes moderate magical damage (positive); Causes severe disruption to enemy formations (positive); Strong vs multiple combatants (positive) | targeting: self=no friends=no enemies=no ground=no · always affects self · invalid-usage: `climbing`, `manning_equipment` | unlimited / no range column | implemented (melee_unwavering, round 185) | Fires: When armed, fires when this unit is in melee. Cast target: the unit itself |
 | The Hand of Dust | `wh3_dlc29_spell_bound_undeath_sulekhim_hand_of_dust` | Armour-Piercing Weapon Damage: +50%; Imbues magical attacks (to self and allies in range) | targeting: self=no friends=yes enemies=no ground=no · always affects self | cast reach 200 m · trigger bound 180 m (max(70%, real - 20) of the game's 200 m reach) | implemented (in-melee self) | Fires: When armed, fires when this unit is in melee. Cast target: the unit itself. Bound: 180 m (max(70%, real - 20) of the game's 200 m reach) |
 | The Hochland Runefang | `wh2_dlc13_weapon_abilities_hochland_runefang` | Armour: -60; Melee Defence: -24 (to enemies in range) | targeting: self=no friends=no enemies=no ground=no | effect range (aura) 35 m | implemented (in-melee self) | Fires: When armed, fires when this unit is in melee. Cast target: the unit itself |
-| The Liber Mortis | `wh2_dlc09_lord_abilities_the_liber_mortis` | Leadership: +8; Physical Resistance: +40 (to self and allies in range) | targeting: self=yes friends=no enemies=no ground=yes · always affects self | cast reach 150 m · effect range (aura) 35 m · targets ground | implemented (in-melee self) | Fires: When armed, fires when this unit is in melee. Cast target: the unit itself |
 | The Mace of Helsturm | `wh_main_weapon_abilities_the_mace_of_helsturm` | Armour-Piercing Weapon Damage: +50%; Base Weapon Damage: +50%; Imbues ignition: 10 (to self) | targeting: self=no friends=no enemies=no ground=no · always affects self | unlimited / no range column | implemented (in-melee self - auto, trivial) | Fires: When armed, fires when this unit is in melee. Cast target: the unit itself |
 | The Nordland Runefang | `wh2_dlc13_weapon_abilities_nordland_runefang` | Damage: 5 per hit (max 25 entities) (to enemies in range); Strong vs units with 25 or more entities (positive); Causes damage to combatants (positive); Strong vs multiple combatants (positive); Weak vs a single combatant (negative) | targeting: self=no friends=no enemies=no ground=no | effect range (aura) 35 m | implemented (in-melee self) | Fires: When armed, fires when this unit is in melee. Cast target: the unit itself |
 | The Ostland Runefang | `wh2_dlc13_weapon_abilities_ostland_runefang` | Armour-Piercing Weapon Damage: +50%; Base Weapon Damage: +50% (to self) | targeting: self=no friends=no enemies=no ground=no · always affects self | unlimited / no range column | implemented (in-melee self - auto, trivial) | Fires: When armed, fires when this unit is in melee. Cast target: the unit itself |
@@ -2145,6 +2145,18 @@ The lowest-health CONSTRUCT ally in range that is at or below 75% health. Casts 
 | Ability | Key | Effect (game data) | Restrictions | Range | Status | Trigger / logic |
 |---|---|---|---|---|---|---|
 | Restore | `wh2_dlc09_character_abilities_restore` | Heals: 0.008 per tick every 1 s (to allies in range); Replenishes hit points of combatants (positive) | targeting: self=no friends=yes enemies=no ground=no · invalid-target: `unit_is_not_construct` | cast reach 100 m · trigger bound 80 m (max(70%, real - 20) of the game's 100 m reach) | implemented (ally-targeted: ally_construct_heal) | Fires: When armed, fires on the lowest-health construct ally in range that is at or below 75% health. Cast target: the chosen ally in range. Bound: 80 m (max(70%, real - 20) of the game's 100 m reach) |
+
+### `ally_ground_melee_best` — 1 entries / 1 keys
+
+unknown - see the mod's own `FOURTH.evaluate_ally_ground_melee_best`.
+
+**Plain English (the sentence the mod ships in that ability's tooltip):** *When armed, fires on the ground under the unit in melee with the most value of our units in melee around it (two units or more).*
+
+**Cast target:** the ground under the chosen unit in melee (the caster's own feet when it is the chosen unit). **Trigger bound:** the per-ability 70% constant shown in each row's Range column.
+
+| Ability | Key | Effect (game data) | Restrictions | Range | Status | Trigger / logic |
+|---|---|---|---|---|---|---|
+| The Liber Mortis | `wh2_dlc09_lord_abilities_the_liber_mortis` | Leadership: +8; Physical Resistance: +40 (to self and allies in range) | targeting: self=yes friends=no enemies=no ground=yes · always affects self | cast reach 150 m · effect range (aura) 35 m · targets ground · trigger bound 130 m (max(70%, real - 20) of the game's 150 m reach) | implemented (ally_ground_melee_best, round 221) | Fires: When armed, fires on the ground under the unit in melee with the most value of our units in melee around it (two units or more). Cast target: the ground under the chosen unit in melee (the caster's own feet when it is the chosen unit). Bound: 130 m (max(70%, real - 20) of the game's 150 m reach) |
 
 ### `ally_heal_melee` — 1 entries / 1 keys
 
