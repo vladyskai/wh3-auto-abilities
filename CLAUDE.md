@@ -391,7 +391,12 @@ mod; `steam-workshop-research\references\rpfm-server-protocol.md` for the pack t
   GAME. NOT VERIFIED: an area ability ordered at one of our units. A caster fighting ALONE no longer fires the five
   placed areas (told to the user, who may prefer the ally arm for the Shields). The RELEASE PACK WAS NOT REBUILT
   (the data folder still holds round 220's, md5 89db1c19...), the Workshop Update is still NOT CONFIRMED. Next
-  battle from byte 1,213,178,998 (re-measure).
+  battle from byte 1,213,178,998 (re-measure). FIELD 2026-11-29 (user): "I tested liber mortis and it worked"
+  (round 221 FIELD-CONFIRMED). Rot or Die!: "I don't know, leave it be for now". "I'll update the mod in the
+  workshop": RELEASE PACK REBUILT for that upload (build_release.py --pack, smart_ability_autocast.pack md5
+  a4072c8e..., copy in archive\packs\). It carries rounds 221 AND 222: the eight round-222 abilities go public
+  without a battle of their own (told to the user). The upload itself is NOT CONFIRMED. After it, remove the local
+  smart_ability_autocast.pack from the data folder.
 - ROUND 221 (2026-11-28, SIGN-OFF, TEST PACK INSTALLED: md5 1fd34d99...; workbook v87; tracker 10.98). FIELD (the
   user's campaign battle on the WORKSHOP build, no log): The Liber Mortis 'does not activate when it should'. It
   rode melee_unwavering (Arkhan himself in melee). RULING: 'A, best melee spot'. BUILT: NEW family
