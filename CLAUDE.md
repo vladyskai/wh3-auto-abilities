@@ -395,8 +395,9 @@ mod; `steam-workshop-research\references\rpfm-server-protocol.md` for the pack t
   (round 221 FIELD-CONFIRMED). Rot or Die!: "I don't know, leave it be for now". "I'll update the mod in the
   workshop": RELEASE PACK REBUILT for that upload (build_release.py --pack, smart_ability_autocast.pack md5
   a4072c8e..., copy in archive\packs\). It carries rounds 221 AND 222: the eight round-222 abilities go public
-  without a battle of their own (told to the user). The upload itself is NOT CONFIRMED. After it, remove the local
-  smart_ability_autocast.pack from the data folder.
+  without a battle of their own (told to the user). USER 2026-11-29: "Updated, you can remove the local copy": the
+  WORKSHOP ITEM CARRIES ROUND 222. The local smart_ability_autocast.pack was removed from the data folder (copy in
+  archive\packs\removed_from_game\), the preview png stays there.
 - ROUND 221 (2026-11-28, SIGN-OFF, TEST PACK INSTALLED: md5 1fd34d99...; workbook v87; tracker 10.98). FIELD (the
   user's campaign battle on the WORKSHOP build, no log): The Liber Mortis 'does not activate when it should'. It
   rode melee_unwavering (Arkhan himself in melee). RULING: 'A, best melee spot'. BUILT: NEW family
