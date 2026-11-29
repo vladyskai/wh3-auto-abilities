@@ -277,9 +277,10 @@ local ABILITIES = {
 		badge = "zz_auto_badge_brass_body",
 		keys = { "wh2_dlc17_lord_abilities_brass_body" },
 		ox = 0, oy = 0 },
-	{ marker = "change_or_die", name = "Change or Die!", trigger = "melee_unwavering",
+	{ marker = "change_or_die", name = "Change or Die!", trigger = "melee_or_wavering_aura",
 		badge = "zz_auto_badge_change_or_die",
 		keys = { "wh3_dlc24_character_abilities_change_or_die" },
+		aura_real = 35,   -- ROUND 222: the caster or one of ours inside its area in melee or wavering
 		ox = 0, oy = 0 },
 	{ marker = "claws_of_mourkain", name = "Claws of Mourkain", trigger = "melee_unwavering",
 		badge = "zz_auto_badge_claws_of_mourkain",
@@ -1036,9 +1037,12 @@ local ABILITIES = {
 		badge = "zz_auto_badge_bironas_timewarp",
 		keys = { "wh_main_spell_bound_bironas_timewarp" },
 		ox = 0, oy = 0 },
-	{ marker = "breath_of_hatred", name = "Breath of Hatred", trigger = "melee_unwavering",
+	{ marker = "breath_of_hatred", name = "Breath of Hatred", trigger = "ally_ground_melee_best",
 		badge = "zz_auto_badge_breath_of_hatred",
 		keys = { "wh3_dlc23_bound_abilities_breath_of_hatred", "wh3_dlc23_character_abilities_breath_of_hatred" },
+		aura_real = 35,
+		ally_range_real = 100,
+		start_armed = true,   -- ROUND 222: its old family started armed (the best melee spot)
 		ox = 0, oy = 0 },
 	{ marker = "captain_of_the_phoenix_guard", name = "Captain of the Phoenix Guard", trigger = "ally_heal_melee",
 		badge = "zz_auto_badge_captain_of_the_phoenix_guard",
@@ -1123,9 +1127,12 @@ local ABILITIES = {
 		keys = { "wh3_main_character_abilities_gate_of_khorne" },
 		range_real = 50,
 		ox = 0, oy = 0 },
-	{ marker = "gaze_of_khaine", name = "Gaze of Khaine", trigger = "melee_unwavering",
+	{ marker = "gaze_of_khaine", name = "Gaze of Khaine", trigger = "ally_ground_melee_best",
 		badge = "zz_auto_badge_gaze_of_khaine",
 		keys = { "wh2_dlc10_lord_abilities_gaze_of_khaine" },
+		aura_real = 35,
+		ally_range_real = 100,
+		start_armed = true,   -- ROUND 222: its old family started armed (the best melee spot)
 		ox = 0, oy = 0 },
 	{ marker = "gulyas", name = "Gulyas", trigger = "health_aura_ground",
 		badge = "zz_auto_badge_gulyas",
@@ -1184,9 +1191,12 @@ local ABILITIES = {
 		ally_range_real = 100,
 		start_armed = true,
 		ox = 0, oy = 0 },
-	{ marker = "lord_of_grand_cathay", name = "Lord of Grand Cathay", trigger = "melee_unwavering",
+	{ marker = "lord_of_grand_cathay", name = "Lord of Grand Cathay", trigger = "ally_ground_melee_best",
 		badge = "zz_auto_badge_lord_of_grand_cathay",
 		keys = { "wh3_dlc24_lord_abilities_lord_of_grand_cathay" },
+		aura_real = 35,
+		ally_range_real = 100,
+		start_armed = true,   -- ROUND 222: its old family started armed (the best melee spot)
 		ox = 0, oy = 0 },
 	{ marker = "master_of_alchemy", name = "Master of Alchemy", trigger = "melee_or_shooting_aura",
 		badge = "zz_auto_badge_master_of_alchemy",
@@ -1219,6 +1229,8 @@ local ABILITIES = {
 	{ marker = "offense_prayer", name = "Mantra of Righteousness", trigger = "melee_unwavering",
 		badge = "zz_auto_badge_offense_prayer",
 		keys = { "wh3_cp1_character_abilities_offense_prayer" },
+		ally_range_real = 100,
+		ally_value_arm = true,   -- ROUND 222: the ally arm (the most valuable unit in melee)
 		ox = 0, oy = 0 },
 	{ marker = "okkams_mindrazor", name = "Okkam's Mindrazor", trigger = "melee_unwavering",
 		badge = "zz_auto_badge_okkams_mindrazor",
@@ -1256,9 +1268,12 @@ local ABILITIES = {
 		badge = "zz_auto_badge_sausage_busta",
 		keys = { "wh2_dlc15_character_abilities_sausage_busta" },
 		ox = 0, oy = 0 },
-	{ marker = "shield_of_the_old_ones", name = "Shield of the Old Ones", trigger = "melee_unwavering",
+	{ marker = "shield_of_the_old_ones", name = "Shield of the Old Ones", trigger = "ally_ground_melee_best",
 		badge = "zz_auto_badge_shield_of_the_old_ones",
 		keys = { "wh2_main_character_abilities_shield_of_the_old_ones" },
+		aura_real = 35,
+		ally_range_real = 150,
+		start_armed = true,   -- ROUND 222: its old family started armed (the best melee spot)
 		ox = 0, oy = 0 },
 	-- ROUND 177 (score-3 review): self_last_stand
 	{ marker = "slayer_for_chaos", name = "Slayer for Chaos", trigger = "self_last_stand",
@@ -1284,9 +1299,12 @@ local ABILITIES = {
 		keys = { "wh2_dlc09_character_abilities_stay_here_ill_get_help" },
 		ally_range_real = 60,
 		ox = 0, oy = 0 },
-	{ marker = "supreme_shield_of_the_old_ones", name = "Supreme Shield of the Old Ones", trigger = "melee_unwavering",
+	{ marker = "supreme_shield_of_the_old_ones", name = "Supreme Shield of the Old Ones", trigger = "ally_ground_melee_best",
 		badge = "zz_auto_badge_supreme_shield_of_the_old_ones",
 		keys = { "wh2_dlc12_character_abilities_supreme_shield_of_the_old_ones" },
+		aura_real = 35,
+		ally_range_real = 150,
+		start_armed = true,   -- ROUND 222: its old family started armed (the best melee spot)
 		ox = 0, oy = 0 },
 	{ marker = "talisman_of_loec", name = "Talisman of Loec", trigger = "melee_unwavering",
 		badge = "zz_auto_badge_talisman_of_loec",
@@ -3723,6 +3741,8 @@ local ABILITIES = {
 	{ marker = "staff_of_damnation", name = "Staff of Damnation", trigger = "melee_unwavering",
 		badge = "zz_auto_badge_staff_of_damnation",
 		keys = { "wh_main_spell_bound_staff_of_damnation" },
+		ally_range_real = 200,
+		ally_value_arm = true,   -- ROUND 222: the ally arm (the most valuable unit in melee)
 		ox = 0, oy = 0 },
 	{ marker = "staff_of_nagash", name = "Staff of Nagash", trigger = "self_recharging",
 		badge = "zz_auto_badge_staff_of_nagash",
@@ -22672,7 +22692,9 @@ end
 
 for _, ability in ipairs(ABILITIES) do
 	ability.usage = FOURTH.entry_usage(ability)
-	ability.atarget = FOURTH.CARD_ALLY_FAMILY[ability.trigger] and FOURTH.entry_codes(ability, FOURTH.ATARGET_BY_KEY) or nil
+	-- ROUND 222: an entry's ally arm takes the game's ally target rules too (the Mantra: Tiger Warriors only)
+	ability.atarget = (FOURTH.CARD_ALLY_FAMILY[ability.trigger] or ability.ally_value_arm ~= nil)
+		and FOURTH.entry_codes(ability, FOURTH.ATARGET_BY_KEY) or nil
 	ability.card = FOURTH.compose_card(ability)
 end
 

@@ -1,0 +1,6 @@
+[
+  ["assert len(_arm199) == 9 and script_txt.count(\"\\t\\tally_value_arm = true,\") == 7 \\\n",
+   "assert len(_arm199) == 11 and script_txt.count(\"\\t\\tally_value_arm = true,\") == 9 \\\n"],
+  ["\"BUILD REFUSED (round 199): the ally arm rides %d entries, expected 9 (7 + 2 ally-only; round 201)\" % len(_arm199)",
+   "\"BUILD REFUSED (round 199): the ally arm rides %d entries, expected 11 (9 + 2 ally-only; round 222)\" % len(_arm199)"]
+]
