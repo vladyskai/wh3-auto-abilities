@@ -16,8 +16,8 @@ trigger evaluator for each entry, and casts when the evaluator says fire.
   Workshop build stands down while it is loaded. It was a Movie pack, which the game always loads) and installed as
   `zz_test_deadly_onslaught.pack` in
   `C:\Program Files (x86)\Steam\steamapps\common\Total War WARHAMMER III\data\`
-- Installed build: md5 `83ed1dfc209f14ce256fb0fb4bfe2a18`
-  (round 222, 2026-11-29: the look-alikes of The Liber Mortis). RPFM packs are not byte-reproducible: compare contents, not the md5. Always re-measure instead of trusting this line.
+- Installed build: md5 `d131f4bf86545a07c2718d3b3f499840`
+  (round 223, 2026-12-07: the badge style, letters or the game's tick and cross). RPFM packs are not byte-reproducible: compare contents, not the md5. Always re-measure instead of trusting this line.
 - Game data: `gamedata\wh3\` inside the project (named once in `tools\gamedata_paths.py`;
   regenerate from the installed game with `tools\extract_gamedata.py`). NEVER read or write
   game data, harness inputs or check lists under Windows Temp: Temp cleanup emptied parts of it
@@ -162,7 +162,7 @@ RPFM drives the packing over a WebSocket on port 45127.
 ```
 cd C:/Users/vlady/Desktop/WH3_mod/tools/rpfm && ./rpfm_server.exe   # background, then wait
 sleep 4
-cd C:/Users/vlady/Desktop/WH3_mod/tools && uv run --quiet --with websockets --with lupa python ../mod_source/releases/20261129_lookalikes_harness220/build_and_install222.py 2>&1 | tail -12
+cd C:/Users/vlady/Desktop/WH3_mod/tools && uv run --quiet --with websockets --with lupa python ../mod_source/releases/20261207_badgestyle_harness221/build_and_install223.py 2>&1 | tail -12
 ```
 
 - Expect `installed md5 <hash>` and `IDENTICAL True`. The server exits itself after
@@ -194,7 +194,7 @@ uv run --with lupa python tools/run_harness.py mod_source/releases/<round>/harne
   harness against the pre-change source (or the annotated copy) with `--red <live.lua>
   <ann.lua>`, confirm the failure text matches what the user saw in battle, then run GREEN on
   the fixed source. A green suite that never went red proves nothing.
-- **Sign-off rounds run the FULL suite** (harness220: 8,772 checks; it takes about 2 minutes) and produce a workbook
+- **Sign-off rounds run the FULL suite** (harness221: 8,804 checks; it takes about 2 minutes) and produce a workbook
   version. **Tuning rounds run only the affected harness section** (the user approved this
   split), and you must state plainly that the full suite and workbook were skipped and what
   that leaves unverified. Never imply a full suite ran.
@@ -375,6 +375,23 @@ mod; `steam-workshop-research\references\rpfm-server-protocol.md` for the pack t
   LAST reviewer's finding E1 (VERIFIED in the code): a unit slower than 3 m/s can never be 'charging'
   (CHARGE_MIN_DISTANCE_M 12 and CHARGE_TIME_TO_CONTACT_S 4 need gap >= 12 and gap / speed <= 4): charge-only
   abilities never fire on slow foot units. A RULING IS NEEDED. Next battle from byte 1,052,150,771 (re-measure).
+- ROUND 223 (2026-12-07, TUNING, UI ONLY, TEST PACK INSTALLED: md5 d131f4bf...; NO workbook; tracker 10.100;
+  `docs\WH3_round223_badge_style.md`). WORKSHOP FEEDBACK: green tick / red cross instead of A / M. USER: "Let's try
+  it as an option in the MCT". BUILT: FOURTH.badge_text(letter) inside the one letter write (state.last_letter
+  stays A / M), the symbol style = the game's picture tag around the game's OWN icons
+  ([[img:ui/skins/default/icon_check_green_22px.png]][[/img]] and icon_cross_red_22px.png, ui2.pack: no new pack
+  file), FOURTH.load_style reads the first line of smart_ability_autocast_style.txt next to the game ('symbols')
+  at load (behind FOURTH.remember_on, so old harness worlds never read it), the global hook
+  smart_ability_autocast_set_style(bool) repaints (FOURTH.badge_seen, weak keys, FOURTH.style_repaint). MCT page:
+  section 'Badges', checkbox badge_symbols 'Tick and cross', its MctOptionSettingFinalized listener is registered
+  ABOVE the reset control (harness 193 MC3 keeps the LAST listener) and writes the file + calls the hook. TEST
+  BUILD: console zz_badge_style() flips, zz_badge_style(a_text, m_text) shows any texts. build_release:
+  DEBUG_GLOBALS + zz_badge_style, the io.open gate 2 -> 3. Harness 221: 8,804 / 0 (once), RED on the pre-round
+  files and page, one rebased pin (harness 193 MC2: 1 -> 2 options), the cast trace matches apart from the 3
+  probe casts. NOT SEEN IN GAME. UNPROVEN: SetText drawing a [[img:]] tag on the badge (raw text on the badge =
+  it does not: next try an image slot in our own template's state), the icon's size / place, MCT firing the
+  finalize event for a checkbox. The RELEASE PACK WAS NOT REBUILT: the Workshop carries round 222. WAITING: the
+  user's battle. Next battle from byte 1,213,178,998 (re-measure).
 - ROUND 222 (2026-11-29, SIGN-OFF, TEST PACK INSTALLED: md5 83ed1dfc...; workbook v88; tracker 10.99). USER: 'Yes,
   check them' (the look-alikes of The Liber Mortis), then 'Yes, build them' (the recommended trigger each). ENTRIES
   ONLY: Shield of the Old Ones, Supreme Shield (150 m: 130), Gaze of Khaine, Lord of Grand Cathay, Breath of Hatred

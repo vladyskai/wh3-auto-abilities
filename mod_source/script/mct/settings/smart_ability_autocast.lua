@@ -23,6 +23,24 @@ pcall(function()
 		if ok and fh ~= nil then pcall(function() fh:close() end) end
 		if type(smart_ability_autocast_reset_remembered) == "function" then pcall(smart_ability_autocast_reset_remembered) end
 	end
+	-- ROUND 223: the badge style's file and its listener (the option itself is added below, after the reset control)
+	local STYLE_FILE = "smart_ability_autocast_style.txt"
+	local function write_style(symbols)
+		local ok, fh = pcall(io.open, STYLE_FILE, "w")
+		if ok and fh ~= nil then
+			pcall(function() fh:write(symbols and "symbols\n" or "letters\n") end)
+			pcall(function() fh:close() end)
+		end
+		if type(smart_ability_autocast_set_style) == "function" then pcall(smart_ability_autocast_set_style, symbols == true) end
+	end
+	pcall(function()
+		core:add_listener("smart_ability_autocast_style", "MctOptionSettingFinalized",
+			function(context)
+				return context:mod():get_key() == "smart_ability_autocast" and context:option():get_key() == "badge_symbols"
+			end,
+			function(context) write_style(context:setting() == true) end,
+			true)
+	end)
 	local mod = mct:register_mod("smart_ability_autocast")
 	mod:set_title("Smart Ability Autocast")
 	mod:set_description("Your units cast their own abilities. The mod remembers your M and A choices for each unit type"
@@ -63,4 +81,16 @@ pcall(function()
 			end,
 			true)
 	end
+	-- ROUND 223 (Workshop feedback, user 2026-12-07: "Let's try it as an option in the MCT"): the badge style. Ticked,
+	-- the badges show a green tick (automatic) and a red cross (manual) instead of the letters A and M. The choice is
+	-- one line in smart_ability_autocast_style.txt next to the game, which the battle script reads when a battle loads.
+	-- In a running battle the battle script is told at once (smart_ability_autocast_set_style). One-line label, no
+	-- tooltip (round 195). Guarded on its own: an error here leaves the reset control above working.
+	pcall(function()
+		if type(mod.add_new_section) == "function" then mod:add_new_section("look", "Badges") end
+		local style = mod:add_new_option("badge_symbols", "checkbox")
+		style:set_default_value(false)
+		if type(style.set_is_global) == "function" then style:set_is_global(true) end
+		style:set_text("Tick and cross")
+	end)
 end)

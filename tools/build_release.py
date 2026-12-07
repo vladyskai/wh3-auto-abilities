@@ -42,7 +42,8 @@ FILES = [
 ]
 DEBUG_GLOBALS = ["zz_badge_set", "zz_badge_track", "zz_badge_calibrate", "zz_badge_nudge", "zz_badge_show",
                  "zz_badge_hide", "zz_badge_parent", "zz_all_set", "zz_all_nudge", "zz_all_where",
-                 "zz_wave"]   # round 202: the wave probe
+                 "zz_wave",   # round 202: the wave probe
+                 "zz_badge_style"]   # round 223: the badge style
 STAND_DOWN = "if zz_badge_set ~= nil then return end   -- RELEASE: the development build is loaded too, it wins\n"
 
 HEAD = """-- SMART ABILITY AUTOCAST - the Steam Workshop release.
@@ -107,7 +108,8 @@ def check(s, keep_test_switches):
     err = lua51.LuaRuntime().eval("function(s) local f, e = loadstring(s, '=smart_ability_autocast.lua'); return tostring(e) end")(s)
     assert err == "nil", "the release script does not compile on Lua 5.1: " + err
     assert "\r" not in s
-    assert s.count("io.open") == 2, "only the remembered-choices file may be opened (%d io.open)" % s.count("io.open")
+    assert s.count("io.open") == 3 and s.count("pcall(io.open, FOURTH.STYLE_FILE, \"r\")") == 1, \
+        "only the remembered-choices file (read, write) and the badge style file (read; round 223) may be opened (%d io.open)" % s.count("io.open")
     code = "\n".join(line.split("--")[0] for line in s.split("\n"))
     assert "zz_test_deadly_onslaught_log" not in code, "the log file name is still referenced by code"
     for tok in ("pcall(ModLog", "out(line)", "write_to_file(", "pcall(log_dial_dump)", "pcall(log_inventory_sweep)",

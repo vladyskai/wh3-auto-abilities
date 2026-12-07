@@ -8960,3 +8960,35 @@ casts. Workbook v88.
 
 **Not seen in game.** Not verified: an area ability ordered at one of our units (Staff of Damnation, the Mantra).
 The release pack was NOT rebuilt.
+
+### 10.100 Round 223 - the badge style: letters, or a green tick and a red cross (2026-12-07)
+
+**Request:** Workshop feedback (2026-12): "replace the symbols with red x and green tick, which will be more
+eye-catching and easier to understand". User (2026-12-07): "Let's try it as an option in the MCT", "Let's see if it
+is possible".
+
+**Found:** the badge is text only (the letter is written with SetText, there is no text colour call, the badge
+template draws no image). The game's own texts use a picture tag with a file path, and the game ships
+`ui/skins/default/icon_check_green_22px.png` and `icon_cross_red_22px.png` (22 x 22, ui2.pack). So the symbol style
+needs no new file in our pack.
+
+**Change (UI only, no cast decision, the roster unchanged):**
+- `FOURTH.badge_text(letter)`: A or M by default. In the symbol style the picture tag of the green tick (A) or the red
+  cross (M). The one letter write shows it. `state.last_letter` keeps A / M, so every other path is untouched.
+- The style is the first line of `smart_ability_autocast_style.txt` next to the game ("symbols"), read once when the
+  battle loads (`FOURTH.load_style`). Anything else, or no file, means letters.
+- The optional MCT page: a section "Badges" with a checkbox "Tick and cross" (off by default, one line, no tooltip).
+  Its listener writes the file and calls `smart_ability_autocast_set_style(true / false)`, which repaints every badge
+  in a running battle.
+- TEST BUILD ONLY: the console command `zz_badge_style()` flips the style in battle. With two texts it shows those
+  (to try another icon or tag).
+
+**Proof:** harness 221 full suite **8,804 checks / 0 failures** (once). RED on the pre-round files: the style file
+is ignored, there is no hook, the page has one option. One rebased pin: harness 193 MC2 counted one MCT option, now
+two. `build_release.py`: the console list gained `zz_badge_style`, the file-open gate 2 -> 3 (the style file, read
+only). The cast trace matches between the test build and the release script apart from the 3 probe casts (2,322
+worlds). Tuning round: NO workbook (the roster and every trigger text are unchanged).
+
+**NOT SEEN IN GAME.** UNPROVEN: that SetText draws the picture tag on our badge (if it does not, the badge would show
+the tag's raw text), the size and place of the 22 px icon on the 24 px badge, and MCT sending
+MctOptionSettingFinalized for this checkbox. The release pack was NOT rebuilt: the Workshop still carries round 222.

@@ -1,0 +1,5 @@
+[
+  ["local a2 = ok2 and r2.registered == \"smart_ability_autocast\" and #r2.options == 1 and o2.kind == \"action\"",
+   "local a2 = ok2 and r2.registered == \"smart_ability_autocast\" and #r2.options == 2 and o2.kind == \"action\"   -- HARNESS 221: + the badge style checkbox",
+   1]
+]

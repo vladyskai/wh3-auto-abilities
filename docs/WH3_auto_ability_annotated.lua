@@ -24472,7 +24472,8 @@ end
 -- already correct; a write that FAILED does not move the memory, so the
 -- next path writes again. Returns true when the write landed.
 local function write_badge_letter(state, letter)
-	local ok_text = pcall(function() state.badge:SetText(letter) end)
+	FOURTH.badge_seen[state] = true   -- ROUND 223: the badge style
+	local ok_text = pcall(function() state.badge:SetText(FOURTH.badge_text(letter)) end)
 	if ok_text then state.last_letter = letter end
 	nudge_badge_layout(state)
 	return ok_text
@@ -24783,6 +24784,51 @@ end
 
 FOURTH.load_remembered()
 
+-- ============================================================================
+-- ROUND 223 - THE BADGE STYLE (Workshop feedback: a green tick and a red cross are easier to read than A and M.
+-- User 2026-12-07: "Let's try it as an option in the MCT"). Letters stay the default. In the symbol style the
+-- badge shows the game's own green tick for A (automatic) and the game's own red cross for M (manual), drawn
+-- with the game's text picture tag. The style is one line in a small file next to the game, written by the
+-- optional MCT page and read once when the battle loads. Nothing else changes: the click, the place, the
+-- remembered states and state.last_letter (always A or M) are the same in both styles.
+-- ============================================================================
+FOURTH.STYLE_FILE = "smart_ability_autocast_style.txt"
+FOURTH.BADGE_SYMBOL = {
+	A = "[[img:ui/skins/default/icon_check_green_22px.png]][[/img]]",
+	M = "[[img:ui/skins/default/icon_cross_red_22px.png]][[/img]]",
+}
+FOURTH.badge_symbols = false
+FOURTH.badge_seen = setmetatable({}, { __mode = "k" })   -- every badge state that was ever written
+
+-- what a badge shows for the letter A or M
+function FOURTH.badge_text(letter)
+	return FOURTH.badge_symbols and FOURTH.BADGE_SYMBOL[letter] or letter
+end
+
+-- forget what every badge shows, so the next UI tick writes each one again in the current style
+function FOURTH.style_repaint()
+	for state in pairs(FOURTH.badge_seen) do state.last_letter = nil end
+end
+
+function FOURTH.load_style()
+	FOURTH.badge_symbols = false
+	if not FOURTH.remember_on() then return end
+	local ok, fh = pcall(io.open, FOURTH.STYLE_FILE, "r")
+	if not ok or fh == nil then return end
+	local line = nil
+	pcall(function() line = fh:read("*l") end)
+	pcall(function() fh:close() end)
+	FOURTH.badge_symbols = (line == "symbols")
+end
+
+FOURTH.load_style()
+
+-- the optional MCT page's switch, in a running battle
+function smart_ability_autocast_set_style(symbols)
+	FOURTH.badge_symbols = (symbols == true)
+	FOURTH.style_repaint()
+end
+
 -- the optional MCT page's reset, in battle: forget the remembered table and keep the file empty
 function smart_ability_autocast_reset_remembered()
 	for _, a in ipairs(ABILITIES) do a.remembered, a.remember_next = nil, nil end
@@ -24956,6 +25002,19 @@ end
 
 function zz_all_where()
 	return zz_all_set(FOURTH.ALL_OX, FOURTH.ALL_OY)
+end
+
+-- ROUND 223: a console command of the TEST build. zz_badge_style() flips letters / symbols. With arguments it
+-- shows those texts for A and M, e.g. zz_badge_style("[[img:icon_arrow_up]][[/img]]", "x").
+function zz_badge_style(a_text, m_text)
+	if a_text == nil then
+		FOURTH.badge_symbols = not FOURTH.badge_symbols
+	else
+		FOURTH.BADGE_SYMBOL = { A = tostring(a_text), M = tostring(m_text or a_text) }
+		FOURTH.badge_symbols = true
+	end
+	FOURTH.style_repaint()
+	return "badge style: " .. (FOURTH.badge_symbols and "symbols" or "letters")
 end
 
 -- ============================================================================
