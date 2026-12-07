@@ -42,7 +42,7 @@ The trigger follows what the ability does. A few examples:
 [*]Single-player campaign battles and custom battles. In a multiplayer battle the mod does nothing.
 [*]No save game data is changed. You can add or remove the mod at any time.
 [*]Units from other mods work when their abilities are the game's own. Lords and Heroes added by other mods may not be recognised as Lords and Heroes by the target rules.
-[*]Optional: with the Mod Configuration Tool installed, its settings page has a button that forgets the remembered M/A choices.
+[*]Optional: with the Mod Configuration Tool installed, its settings page has a button that forgets the remembered M/A choices, and a checkbox that shows a green tick and a red cross on the badges instead of the letters A and M.
 [/list]
 
 [h2]Known limits[/h2]

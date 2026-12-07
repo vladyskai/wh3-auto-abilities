@@ -375,6 +375,14 @@ mod; `steam-workshop-research\references\rpfm-server-protocol.md` for the pack t
   LAST reviewer's finding E1 (VERIFIED in the code): a unit slower than 3 m/s can never be 'charging'
   (CHARGE_MIN_DISTANCE_M 12 and CHARGE_TIME_TO_CONTACT_S 4 need gap >= 12 and gap / speed <= 4): charge-only
   abilities never fire on slow foot units. A RULING IS NEEDED. Next battle from byte 1,052,150,771 (re-measure).
+- MCT PAGE CONFLICT (found 2026-12-07, user screenshot: the new checkbox was missing): the test pack and the Workshop
+  pack carry the SAME file script/mct/settings/smart_ability_autocast.lua, and with both ticked the game loads the
+  Workshop pack's copy (smart_... sorts before zz_...). 'Both may be ticked' (round 214) holds for the battle script
+  only. To test an MCT page change the user must UNTICK the Workshop pack (or test with the console command).
+- ROUND 223 FIELD-CONFIRMED (user 2026-12-07: 'did it and tested. Seems to be working'): the [[img:]] tag draws on
+  the badge, the MCT checkbox works. 'Let's update our steam workshop mod': RELEASE PACK BUILT (build_release.py
+  --pack, smart_ability_autocast.pack md5 6c77920f..., copy in archive/packs/). The local pack sits in the data
+  folder again: remove it once the user confirms the upload. Until then the Workshop carries round 222.
 - ROUND 223 (2026-12-07, TUNING, UI ONLY, TEST PACK INSTALLED: md5 d131f4bf...; NO workbook; tracker 10.100;
   `docs\WH3_round223_badge_style.md`). WORKSHOP FEEDBACK: green tick / red cross instead of A / M. USER: "Let's try
   it as an option in the MCT". BUILT: FOURTH.badge_text(letter) inside the one letter write (state.last_letter
