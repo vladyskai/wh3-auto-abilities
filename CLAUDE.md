@@ -379,6 +379,13 @@ mod; `steam-workshop-research\references\rpfm-server-protocol.md` for the pack t
   pack carry the SAME file script/mct/settings/smart_ability_autocast.lua, and with both ticked the game loads the
   Workshop pack's copy (smart_... sorts before zz_...). 'Both may be ticked' (round 214) holds for the battle script
   only. To test an MCT page change the user must UNTICK the Workshop pack (or test with the console command).
+- WORKSHOP CARRIES ROUND 223 (user 2026-12-07: 'Updated, remove it'): the local smart_ability_autocast.pack was removed
+  from the data folder (copy in archive/packs/removed_from_game/). Claude updated the page in the Steam app (computer
+  use: request_access needs 'Steam' AND 'steamwebhelper.exe', restore the minimised window with ShowWindow): the
+  description (mod_source/workshop/description.txt pasted whole), the 7 Dec change note
+  (mod_source/workshop/change_notes_round223.txt) and a third image mod_source/workshop/tick_and_cross.png
+  (tools/make_workshop_tick_image.py <mct.png> <battle.png> <out.png>). Editing the description shows Steam's
+  'awaiting analysis by our automated content check' banner for a while.
 - ROUND 223 FIELD-CONFIRMED (user 2026-12-07: 'did it and tested. Seems to be working'): the [[img:]] tag draws on
   the badge, the MCT checkbox works. 'Let's update our steam workshop mod': RELEASE PACK BUILT (build_release.py
   --pack, smart_ability_autocast.pack md5 6c77920f..., copy in archive/packs/). The local pack sits in the data

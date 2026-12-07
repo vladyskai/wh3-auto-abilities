@@ -1,0 +1,7 @@
+New, optional: tick and cross badges.
+
+With the Mod Configuration Tool installed, the mod's settings page has a new checkbox "Tick and cross". Ticked, the badges show a green tick (the mod casts it) and a red cross (you cast it yourself) instead of the letters A and M.
+
+Without the Mod Configuration Tool nothing changes: you keep A and M.
+
+Thanks to 魔法少女鸢尾花 for the idea.
