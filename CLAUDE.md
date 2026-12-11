@@ -375,10 +375,12 @@ mod; `steam-workshop-research\references\rpfm-server-protocol.md` for the pack t
   LAST reviewer's finding E1 (VERIFIED in the code): a unit slower than 3 m/s can never be 'charging'
   (CHARGE_MIN_DISTANCE_M 12 and CHARGE_TIME_TO_CONTACT_S 4 need gap >= 12 and gap / speed <= 4): charge-only
   abilities never fire on slow foot units. A RULING IS NEEDED. Next battle from byte 1,052,150,771 (re-measure).
-- ROUND 224 RELEASE PACK BUILT (2026-12-11, user: 'Build release pack'): smart_ability_autocast.pack md5 dd16e08b...
-  sits in the game's data folder (copy in archive/packs/), change note in mod_source/workshop/change_notes_round224.txt.
-  WAITING: the user presses Update in TW Launcher (Legacy). Until he confirms, the Workshop carries round 223. Remove
-  the local pack from the data folder after the upload.
+- WORKSHOP CARRIES ROUND 224 (user 2026-12-11: 'Updated, remove it and paste the change note. Also started a battle,
+  didn't see any issues'): release pack md5 dd16e08b... uploaded by the user, the local copy removed from the data
+  folder (archive/packs/removed_from_game/), the 11 Dec change note pasted by Claude (change_notes_round224.txt,
+  background app_* tools on steamwebhelper: app_type mode replace on the note field, then Save). The log cut from
+  byte 1,213,178,998 (archive/logs/battle_20261211_r224_patch.txt, 4 sessions, 9.6 MB) has 0 script errors and NO
+  cast line: the patched build is not yet seen CASTING in a log. Next battle from byte 1,222,774,402 (re-measure).
 - ROUND 224 (2026-12-11, THE GAME PATCH of 2026-12-08, Steam build 26403568 -> 27229048, TABLES ONLY, TEST PACK
   INSTALLED: md5 690cb28f...; NO workbook; tracker 10.101; `docs\WH3_round224_patch.md`, drift in
   `docs\DRIFT_2026-12-11_patch_build27229048.md`). 29 of 72 tables changed, no roster change, army_spec unchanged,
