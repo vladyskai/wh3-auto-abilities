@@ -1,0 +1,8 @@
+Updated for the game patch of 8 December.
+
+- The Withering and The Enfeebling Foe (the Chaos Dwarf bound copies) now have 2 uses in the game. The mod spends one, waits for the recharge, then spends the other.
+- Stream of Corruption and Pink Fire of Tzeentch (bound copies) have unlimited uses in the game now, so the mod keeps using them through the whole battle.
+- Shock Collar and Remouldered can now target Thanquol on Boneripper, as the game allows it.
+- Internal tables refreshed from the new game data (Bloodthirst's duration, reload times, hit points).
+
+No trigger changed. No ability was added or removed.
