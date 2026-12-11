@@ -16,8 +16,8 @@ trigger evaluator for each entry, and casts when the evaluator says fire.
   Workshop build stands down while it is loaded. It was a Movie pack, which the game always loads) and installed as
   `zz_test_deadly_onslaught.pack` in
   `C:\Program Files (x86)\Steam\steamapps\common\Total War WARHAMMER III\data\`
-- Installed build: md5 `d131f4bf86545a07c2718d3b3f499840`
-  (round 223, 2026-12-07: the badge style, letters or the game's tick and cross). RPFM packs are not byte-reproducible: compare contents, not the md5. Always re-measure instead of trusting this line.
+- Installed build: md5 `690cb28ff87f201c0138619e083d0c08`
+  (round 224, 2026-12-11: the tables of the 2026-12-08 game patch). RPFM packs are not byte-reproducible: compare contents, not the md5. Always re-measure instead of trusting this line.
 - Game data: `gamedata\wh3\` inside the project (named once in `tools\gamedata_paths.py`;
   regenerate from the installed game with `tools\extract_gamedata.py`). NEVER read or write
   game data, harness inputs or check lists under Windows Temp: Temp cleanup emptied parts of it
@@ -162,7 +162,7 @@ RPFM drives the packing over a WebSocket on port 45127.
 ```
 cd C:/Users/vlady/Desktop/WH3_mod/tools/rpfm && ./rpfm_server.exe   # background, then wait
 sleep 4
-cd C:/Users/vlady/Desktop/WH3_mod/tools && uv run --quiet --with websockets --with lupa python ../mod_source/releases/20261207_badgestyle_harness221/build_and_install223.py 2>&1 | tail -12
+cd C:/Users/vlady/Desktop/WH3_mod/tools && uv run --quiet --with websockets --with lupa python ../mod_source/releases/20261211_patch_harness222/build_and_install224.py 2>&1 | tail -12
 ```
 
 - Expect `installed md5 <hash>` and `IDENTICAL True`. The server exits itself after
@@ -194,7 +194,7 @@ uv run --with lupa python tools/run_harness.py mod_source/releases/<round>/harne
   harness against the pre-change source (or the annotated copy) with `--red <live.lua>
   <ann.lua>`, confirm the failure text matches what the user saw in battle, then run GREEN on
   the fixed source. A green suite that never went red proves nothing.
-- **Sign-off rounds run the FULL suite** (harness221: 8,804 checks; it takes about 2 minutes) and produce a workbook
+- **Sign-off rounds run the FULL suite** (harness222: 8,806 checks; it takes about 2 minutes) and produce a workbook
   version. **Tuning rounds run only the affected harness section** (the user approved this
   split), and you must state plainly that the full suite and workbook were skipped and what
   that leaves unverified. Never imply a full suite ran.
@@ -375,6 +375,21 @@ mod; `steam-workshop-research\references\rpfm-server-protocol.md` for the pack t
   LAST reviewer's finding E1 (VERIFIED in the code): a unit slower than 3 m/s can never be 'charging'
   (CHARGE_MIN_DISTANCE_M 12 and CHARGE_TIME_TO_CONTACT_S 4 need gap >= 12 and gap / speed <= 4): charge-only
   abilities never fire on slow foot units. A RULING IS NEEDED. Next battle from byte 1,052,150,771 (re-measure).
+- ROUND 224 (2026-12-11, THE GAME PATCH of 2026-12-08, Steam build 26403568 -> 27229048, TABLES ONLY, TEST PACK
+  INSTALLED: md5 690cb28f...; NO workbook; tracker 10.101; `docs\WH3_round224_patch.md`, drift in
+  `docs\DRIFT_2026-12-11_patch_build27229048.md`). 29 of 72 tables changed, no roster change, army_spec unchanged,
+  hud_battle and the button template byte-identical. 8 build gates refused. FIXED by tools\round224_patch.py:
+  hold rows for The Withering (90 s) and The Enfeebling Foe (60 s), the dlc23 bound keys, 1 use -> 2. Lock table
+  (Bloodthirst 85 s), reload (Ataman 9 s), blob hit points (22 units), Moulder 28 -> 30 (Thanquol on Boneripper
+  x2, the round-192 gate rebased), contact 503 -> 505. Harness 222: 8,806 / 0 (once), RED on the pre-patch files,
+  one rebased pin (harness 103 0zz: 348 -> 350 hold rows), the cast trace matches apart from the 3 probe casts.
+  THE PATCH PROCEDURE NOW: copy gamedata\wh3 to gamedata\snapshot_<date>_prepatch, extract_gamedata.py,
+  tools\diff_gamedata.py <old> <new> [--all] (marks rows naming a mod key), tools\offline_gates.py <builder>
+  (EVERY gate without RPFM, packing or install: its 4 NameError lines on info / files / b are the skipped pack
+  steps), tools\token_diff.py <old.lua> <new.lua> (what moved inside the one-line tables). NOT SEEN IN GAME on
+  the patched build, data_script.pack NOT diffed. The RELEASE PACK WAS NOT REBUILT: the Workshop carries round
+  223 with the pre-patch tables. tools\game_build_baseline.txt = 27229048. Next battle from byte 1,213,178,998
+  (re-measure).
 - MCT PAGE CONFLICT (found 2026-12-07, user screenshot: the new checkbox was missing): the test pack and the Workshop
   pack carry the SAME file script/mct/settings/smart_ability_autocast.lua, and with both ticked the game loads the
   Workshop pack's copy (smart_... sorts before zz_...). 'Both may be ticked' (round 214) holds for the battle script

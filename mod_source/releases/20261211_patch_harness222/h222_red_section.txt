@@ -1,0 +1,3 @@
+== HARNESS 222 - section 0zz71: the tables of the 2026-12-08 game patch ==
+   OK   0zz71 live (RED): the pre-patch file has 2 of the 9 new tokens (2), the old values (3 of 3), 503 contact units (503) without the two (0)
+   OK   0zz71 ann (RED): the pre-patch file has 2 of the 9 new tokens (2), the old values (3 of 3), 503 contact units (503) without the two (0)

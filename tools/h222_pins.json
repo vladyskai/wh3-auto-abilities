@@ -1,0 +1,7 @@
+[
+ [
+  "blk ~= nil and cp103(blk, '\"] = ') == (RED_MODE and 0 or 348))   -- HARNESS 197: + Get Tha Gitz!",
+  "blk ~= nil and cp103(blk, '\"] = ') == (RED_MODE and 0 or 350))   -- HARNESS 222: + The Withering, The Enfeebling Foe (2 uses since the 2026-12-08 patch)   -- HARNESS 197: + Get Tha Gitz!",
+  1
+ ]
+]

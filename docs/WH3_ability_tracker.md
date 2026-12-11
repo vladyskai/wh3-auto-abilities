@@ -8992,3 +8992,38 @@ worlds). Tuning round: NO workbook (the roster and every trigger text are unchan
 **NOT SEEN IN GAME.** UNPROVEN: that SetText draws the picture tag on our badge (if it does not, the badge would show
 the tag's raw text), the size and place of the 22 px icon on the 24 px badge, and MCT sending
 MctOptionSettingFinalized for this checkbox. The release pack was NOT rebuilt: the Workshop still carries round 222.
+
+### 10.101 Round 224 - the game patch of 2026-12-08 (Steam build 27229048): derived tables (2026-12-11)
+
+**Request:** user (2026-12-11): "New patch. Need you to check the game tables in case we need to change something
+for our mod."
+
+**Found** (`docs/DRIFT_2026-12-11_patch_build27229048.md`): 29 of 72 extracted tables changed, no header changed,
+the army-bar tables did not change, no ability joined or left the wheel roster. Eight build gates refused against
+the new data. What moved for the mod:
+- The Withering and The Enfeebling Foe (the Chaos Dwarf bound copies): 1 use -> 2 uses. A key with more than one
+  use needs a charge-hold row, or the mod re-orders the cast on an empty pool.
+- Bloodthirst lasts 25 s (was 17): its lock time 77 -> 85 s.
+- The game's Moulder monster attribute now also sits on the two Thanquol on Boneripper variants: 28 -> 30 units
+  (Shock Collar, Remouldered).
+- The Skaven Assassin and the Eshin Sorcerer now carry a contact effect on their weapon: the contact set 503 -> 505
+  (Necrotic Phylactery).
+- The Ataman's reload 4 -> 9 s. The hit points of 22 units in the blob tables (Bloodthirsters, Lammasu, squigs).
+- No change needed: Stream of Corruption x2 and Pink Fire (bound) went from 2 uses to unlimited (their hold equals
+  the recharge), Empowering Shrooms' area 35 -> 55 m (the trigger uses the 100 m cast range), the blasts of Burning
+  Rage and Necrotic Explosion (same radius, same friendly fire).
+
+**Change (tables only, no trigger, no roster change):** `tools/round224_patch.py` regenerated the reload table, the
+lock-time table, the two blob tables, the rule sets and the contact set in both copies, and added two hold rows
+(The Withering 90 s, The Enfeebling Foe 60 s).
+
+**Proof:** harness 222 full suite **8,806 checks / 0 failures** (once). RED on the pre-patch files (the old values,
+503 contact units). One rebased harness pin: harness 103 0zz, the hold rows 348 -> 350. One rebased builder gate:
+round 192, the Moulder set 28 -> 30. Every other gate passes unchanged against the new data (run without packing by
+the new `tools/offline_gates.py`). The battle HUD layout and the button template are byte-identical to the
+pre-patch copies, the three game icons the mod uses still exist. The cast trace matches between the test build and
+the release script apart from the 3 probe casts. NO workbook (the roster and every trigger text are unchanged).
+
+**NOT SEEN IN GAME on the patched build.** NOT CHECKED: the game's own Lua library (a changed battle call would
+show as errors in the first battle's log). The release pack was NOT rebuilt: the Workshop still carries round 223
+with the pre-patch tables.
