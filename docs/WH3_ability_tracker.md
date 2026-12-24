@@ -9043,3 +9043,16 @@ is 1.6 times too long.
 
 **Proof:** harness 223 full suite 8,812 checks / 0 failures (once), RED on the pre-round file, every build gate passed.
 NO workbook, NO cast trace (the probe casts nothing and the release build removes it).
+
+### 10.103 Round 226 (tuning) - readiness, armour and hit points read live (2026-12-24)
+
+**Request:** user (2026-12-24): stats in real time instead of a table, readiness from the game instead of the timer.
+
+**Change** (`docs/WH3_round226_live_readiness.md`): an ability is held while the game says it cannot be cast and released
+the moment it says it can. A cast that was lost (the caster knocked over) is ordered again after 5 counted seconds. The
+abilities that fire while another one recharges see the game's own recharge, the player's casts included. Blasts and
+armour-piercing shots use the target's armour and hit points of the moment. The timers and tables stay as the fallback.
+No trigger, roster or trigger-text change.
+
+**Proof:** harness 224, every section, 8,858 checks / 0 failures, RED on the pre-round files, every build gate passed, the
+cast trace matches apart from the 3 probe casts. Test pack md5 922bc8d0... In battle: see the round document. NO workbook.

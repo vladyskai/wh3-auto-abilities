@@ -16,8 +16,8 @@ trigger evaluator for each entry, and casts when the evaluator says fire.
   Workshop build stands down while it is loaded. It was a Movie pack, which the game always loads) and installed as
   `zz_test_deadly_onslaught.pack` in
   `C:\Program Files (x86)\Steam\steamapps\common\Total War WARHAMMER III\data\`
-- Installed build: md5 `690cb28ff87f201c0138619e083d0c08`
-  (round 224, 2026-12-11: the tables of the 2026-12-08 game patch). RPFM packs are not byte-reproducible: compare contents, not the md5. Always re-measure instead of trusting this line.
+- Installed build: md5 `922bc8d06b557e9012cb01eb0c8890f5`
+  (round 226, 2026-12-24: readiness, armour and hit points read live). RPFM packs are not byte-reproducible: compare contents, not the md5. Always re-measure instead of trusting this line.
 - Game data: `gamedata\wh3\` inside the project (named once in `tools\gamedata_paths.py`;
   regenerate from the installed game with `tools\extract_gamedata.py`). NEVER read or write
   game data, harness inputs or check lists under Windows Temp: Temp cleanup emptied parts of it
@@ -162,7 +162,7 @@ RPFM drives the packing over a WebSocket on port 45127.
 ```
 cd C:/Users/vlady/Desktop/WH3_mod/tools/rpfm && ./rpfm_server.exe   # background, then wait
 sleep 4
-cd C:/Users/vlady/Desktop/WH3_mod/tools && uv run --quiet --with websockets --with lupa python ../mod_source/releases/20261211_patch_harness222/build_and_install224.py 2>&1 | tail -12
+cd C:/Users/vlady/Desktop/WH3_mod/tools && uv run --quiet --with websockets --with lupa python ../mod_source/releases/20261224_livereads_harness224/build_and_install226.py 2>&1 | tail -12
 ```
 
 - Expect `installed md5 <hash>` and `IDENTICAL True`. The server exits itself after
@@ -194,7 +194,7 @@ uv run --with lupa python tools/run_harness.py mod_source/releases/<round>/harne
   harness against the pre-change source (or the annotated copy) with `--red <live.lua>
   <ann.lua>`, confirm the failure text matches what the user saw in battle, then run GREEN on
   the fixed source. A green suite that never went red proves nothing.
-- **Sign-off rounds run the FULL suite** (harness222: 8,806 checks; it takes about 2 minutes) and produce a workbook
+- **Sign-off rounds run the FULL suite** (harness224: 8,858 checks; `uv run --with lupa python tools/run_harness_split.py <harness> <scratch dir> 5` runs every section in parallel, 44 s) and produce a workbook
   version. **Tuning rounds run only the affected harness section** (the user approved this
   split), and you must state plainly that the full suite and workbook were skipped and what
   that leaves unverified. Never imply a full suite ran.
@@ -248,8 +248,21 @@ uv run --with lupa python tools/run_harness.py mod_source/releases/<round>/harne
   card reads a known unselected state for 2 polls leaves `selected_ui_ids`. The mod bans
   `string.find` (a standing pin); use lookup tables.
 - Recharges can be shorter in battle than the table (campaign bonuses): Isha's Rain and Pigeon
-  Bomb were ready about 83 s after a cast against a 120 s table value (2026-11-03). No API read.
-- No battle API read exists for a unit's cooldown/charges, or for line of sight.
+  Bomb were ready about 83 s after a cast against a 120 s table value (2026-11-03). Probably the mod's slow clock (below).
+- LIVE READS (round 225, field-proven 2026-12-24): common.get_context_value("CcoBattleUnit", unique_ui_id, "<expression>")
+  answers for own and enemy units, selected or not, about 9 microseconds a call: every stat
+  (UnitDetailsContext.StatContextFromKey("stat_armour").Value, HealthValue, FatigueState, IsFiringMissiles, IsWavering,
+  IsForceRampage, ActiveEffectList ...) and every ability (RemainingUses, RechargeTimeRemainingSecs, CanCurrentlyPerform,
+  IsActive, WindUpTimeRemainingSecs; -1 uses = no limit). JoinString(...) returns a whole list in one call. The
+  documentation ships with the game: tools\cco_doc.py. ValueBase equals Value (it is NOT the unbuffed stat). Memreader
+  Plus is not needed. The older lines in this file that say 'no battle read' for cooldowns, charges, rampage or reload
+  are superseded. Line of sight: still no read. CanCurrentlyPerform stays TRUE during the wind-up and for up to 1 s
+  before the recharge starts, and can_perform_special_ability stays TRUE through all of it.
+- THE MOD'S CLOCK RUNS SLOW (round 225, measured): one poll is counted as 0.25 s but is 0.4 s of battle time, at normal
+  and fast speed. Every duration counted in polls lasts 1.6 times its number, speeds from positions read 1.6 times too
+  high (closing rule, Loons). NOT retuned: a ruling is needed.
+- type() of a battle unit is the main_units key: 143 units have a different land_units key and miss every table keyed on
+  land_units (Steam Tank, Royal Altdorf Gryphites).
 - STANCES are never automated for now (user, 2026-11-01): a stance chooser that weighs the unit's
   mutually exclusive stances is last priority. Round 131 removed the 9 that were automated.
 - Field counts describe the user's orders in that battle (e.g. a character he sent into melee
@@ -375,6 +388,18 @@ mod; `steam-workshop-research\references\rpfm-server-protocol.md` for the pack t
   LAST reviewer's finding E1 (VERIFIED in the code): a unit slower than 3 m/s can never be 'charging'
   (CHARGE_MIN_DISTANCE_M 12 and CHARGE_TIME_TO_CONTACT_S 4 need gap >= 12 and gap / speed <= 4): charge-only
   abilities never fire on slow foot units. A RULING IS NEEDED. Next battle from byte 1,052,150,771 (re-measure).
+- ROUNDS 225-226 (2026-12-24, TUNING, TEST PACK INSTALLED: md5 922bc8d0...; NO workbook; tracker 10.102-10.103;
+  `docs\WH3_round225_live_reads.md`, `docs\WH3_round226_live_readiness.md`). USER: stats 'in real time ... instead of
+  reading from a table', readiness 'instead of what we are doing right now with the timer', the test battles run by
+  Claude alone. BUILT: FOURTH.live_abilities / live_lock (first line of FOURTH.locked_now), live_note at every accepted
+  order, live_recharging in recharging_count, FOURTH.def_of (live armour and hit points, the table as fallback).
+  FIELD-CONFIRMED in a 40 v 40: no refused order (14 of 34 before). The test pack is UNTICKED again in the launcher.
+  The launcher SAVES a tick only when you leave the Mod Manager with its back arrow (or press Play): closing the window
+  loses it. Check 'active' in %APPDATA%\The Creative Assembly\Launcher\20190104-moddata.dat.
+  WAITING FOR RULINGS: the 1.6 clock, IsFiringMissiles for the firing flag, spells counted as recharging, the Workshop
+  update. Read a battle with tools\analyze_livelock.py <log> --from <offset>. Claude can start the game and fight:
+  launcher through steam://rungameid/1142710, tools\game_click.ps1 (via the screen corner), game_rel.ps1 (no camera
+  pan), game_shot.ps1. Next battle from byte 1,250,530,578 (re-measure).
 - WORKSHOP CARRIES ROUND 224 (user 2026-12-11: 'Updated, remove it and paste the change note. Also started a battle,
   didn't see any issues'): release pack md5 dd16e08b... uploaded by the user, the local copy removed from the data
   folder (archive/packs/removed_from_game/), the 11 Dec change note pasted by Claude (change_notes_round224.txt,

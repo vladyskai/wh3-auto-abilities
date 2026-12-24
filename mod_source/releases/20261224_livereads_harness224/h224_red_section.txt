@@ -1,0 +1,50 @@
+== [annotated] LR1. live recharge 100 polls, the table says 360 ==
+   OK   [annotated] LR1. live recharge 100 polls, the table says 360: the file loads
+   OK   [annotated] LR1-RED: 1 order(s) at polls 1 (the counted timer still holds it)
+== [annotated] LR2. the game says recharging from the start ==
+   OK   [annotated] LR2. the game says recharging from the start: the file loads
+   OK   [annotated] LR2-RED: 1 order(s) at polls 1
+== [annotated] LR3. the engine swallows the orders ==
+   OK   [annotated] LR3. the engine swallows the orders: the file loads
+   OK   [annotated] LR3-RED: 1 order(s) at polls 1
+== [annotated] LR4. nothing readable: the counted timer ==
+   OK   [annotated] LR4. nothing readable: the counted timer: the file loads
+   OK   [annotated] LR4: 2 order(s) at polls 1,361
+== [annotated] LC1. another ability recharging by the game's answer ==
+   OK   [annotated] LC1. another ability recharging by the game's answer: the file loads
+   OK   [annotated] LC1-RED: 0 order(s) at polls 
+== [annotated] LA1. armour 15 in the table, 90 live ==
+   OK   [annotated] LA1. armour 15 in the table, 90 live: the file loads
+   OK   [annotated] LA1-RED: 0 order(s), want 0
+== [annotated] LA2. armour 90 in the table, 20 live ==
+   OK   [annotated] LA2. armour 90 in the table, 20 live: the file loads
+   OK   [annotated] LA2-RED: 1 order(s), want 1
+== [annotated] LA3. no live answer: the table's armour 90 ==
+   OK   [annotated] LA3. no live answer: the table's armour 90: the file loads
+   OK   [annotated] LA3-RED: 1 order(s), want 1
+== [live] LR1. live recharge 100 polls, the table says 360 ==
+   OK   [live] LR1. live recharge 100 polls, the table says 360: the file loads
+   OK   [live] LR1-RED: 1 order(s) at polls 1 (the counted timer still holds it)
+== [live] LR2. the game says recharging from the start ==
+   OK   [live] LR2. the game says recharging from the start: the file loads
+   OK   [live] LR2-RED: 1 order(s) at polls 1
+== [live] LR3. the engine swallows the orders ==
+   OK   [live] LR3. the engine swallows the orders: the file loads
+   OK   [live] LR3-RED: 1 order(s) at polls 1
+== [live] LR4. nothing readable: the counted timer ==
+   OK   [live] LR4. nothing readable: the counted timer: the file loads
+   OK   [live] LR4: 2 order(s) at polls 1,361
+== [live] LC1. another ability recharging by the game's answer ==
+   OK   [live] LC1. another ability recharging by the game's answer: the file loads
+   OK   [live] LC1-RED: 0 order(s) at polls 
+== [live] LA1. armour 15 in the table, 90 live ==
+   OK   [live] LA1. armour 15 in the table, 90 live: the file loads
+   OK   [live] LA1-RED: 0 order(s), want 0
+== [live] LA2. armour 90 in the table, 20 live ==
+   OK   [live] LA2. armour 90 in the table, 20 live: the file loads
+   OK   [live] LA2-RED: 1 order(s), want 1
+== [live] LA3. no live answer: the table's armour 90 ==
+   OK   [live] LA3. no live answer: the table's armour 90: the file loads
+   OK   [live] LA3-RED: 1 order(s), want 1
+checks: 4403, failures: 0
+HARNESS OK - all checks passed

@@ -1,0 +1,8 @@
+part 0: 0 sections, (4371, 0), exit 0
+part 1: 26 sections, (5602, 0), exit 0
+part 2: 20 sections, (5296, 0), exit 0
+part 3: 20 sections, (5251, 0), exit 0
+part 4: 20 sections, (5062, 0), exit 0
+part 5: 20 sections, (5131, 0), exit 0
+TOTAL: 8858 checks (4371 always-run + the 106 sections), 0 failures, 44 s
+SPLIT RUN OK
