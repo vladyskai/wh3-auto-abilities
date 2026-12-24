@@ -16,8 +16,8 @@ trigger evaluator for each entry, and casts when the evaluator says fire.
   Workshop build stands down while it is loaded. It was a Movie pack, which the game always loads) and installed as
   `zz_test_deadly_onslaught.pack` in
   `C:\Program Files (x86)\Steam\steamapps\common\Total War WARHAMMER III\data\`
-- Installed build: md5 `c62834a1669a2c0a1e864e3e2989db74`
-  (round 227, 2026-12-24: the arm-everything button without a wheel). RPFM packs are not byte-reproducible: compare contents, not the md5. Always re-measure instead of trusting this line.
+- Installed build: md5 `996c5f7eabf5943efa2cda4e1ca84640`
+  (round 228, 2026-12-24: the arm-everything button leaves with the selection). RPFM packs are not byte-reproducible: compare contents, not the md5. Always re-measure instead of trusting this line.
 - Game data: `gamedata\wh3\` inside the project (named once in `tools\gamedata_paths.py`;
   regenerate from the installed game with `tools\extract_gamedata.py`). NEVER read or write
   game data, harness inputs or check lists under Windows Temp: Temp cleanup emptied parts of it
@@ -162,7 +162,7 @@ RPFM drives the packing over a WebSocket on port 45127.
 ```
 cd C:/Users/vlady/Desktop/WH3_mod/tools/rpfm && ./rpfm_server.exe   # background, then wait
 sleep 4
-cd C:/Users/vlady/Desktop/WH3_mod/tools && uv run --quiet --with websockets --with lupa python ../mod_source/releases/20261224_allbutton_harness225/build_and_install227.py 2>&1 | tail -12
+cd C:/Users/vlady/Desktop/WH3_mod/tools && uv run --quiet --with websockets --with lupa python ../mod_source/releases/20261224_allbutton2_harness226/build_and_install228.py 2>&1 | tail -12
 ```
 
 - Expect `installed md5 <hash>` and `IDENTICAL True`. The server exits itself after
@@ -194,7 +194,7 @@ uv run --with lupa python tools/run_harness.py mod_source/releases/<round>/harne
   harness against the pre-change source (or the annotated copy) with `--red <live.lua>
   <ann.lua>`, confirm the failure text matches what the user saw in battle, then run GREEN on
   the fixed source. A green suite that never went red proves nothing.
-- **Sign-off rounds run the FULL suite** (harness225: 8,892 checks; `uv run --with lupa python tools/run_harness_split.py <harness> <scratch dir> 5` runs every section in parallel, 44 s) and produce a workbook
+- **Sign-off rounds run the FULL suite** (harness226: 8,904 checks; `uv run --with lupa python tools/run_harness_split.py <harness> <scratch dir> 5` runs every section in parallel, 44 s) and produce a workbook
   version. **Tuning rounds run only the affected harness section** (the user approved this
   split), and you must state plainly that the full suite and workbook were skipped and what
   that leaves unverified. Never imply a full suite ran.
@@ -388,11 +388,20 @@ mod; `steam-workshop-research\references\rpfm-server-protocol.md` for the pack t
   LAST reviewer's finding E1 (VERIFIED in the code): a unit slower than 3 m/s can never be 'charging'
   (CHARGE_MIN_DISTANCE_M 12 and CHARGE_TIME_TO_CONTACT_S 4 need gap >= 12 and gap / speed <= 4): charge-only
   abilities never fire on slow foot units. A RULING IS NEEDED. Next battle from byte 1,052,150,771 (re-measure).
-- ROUND 227 (2026-12-24, TUNING, TEST PACK INSTALLED: md5 c62834a1..., UNTICKED; NO workbook; tracker 10.104;
+- ROUND 228 (2026-12-24, TUNING, TEST PACK INSTALLED: md5 996c5f7e..., UNTICKED; NO workbook; tracker 10.105;
+  `docs\WH3_round227_all_button.md`, second part). ROUNDS 227-228 CONFIRMED IN GAME by Claude (screenshots, 40 v 40).
+  Found there: the ALL button stayed after the selection was cleared while no selection event had come yet. BUILT:
+  FOURTH.card_states (kept by read_tracked_card_states), FOURTH.all_targets drops the tracker unit when its card reads
+  unselected. Harness 226: 8,904 / 0. The RELEASE PACK WAS NOT REBUILT: the Workshop carries round 224.
+  LESSON: the desktop can change to 1440 x 1080 between two game starts, the game then draws black bars and old click
+  positions are wrong (a blind click opened the user's campaign, nothing was saved or changed). tools\game_mouse.ps1
+  -frame and game_shot.ps1 now allow for the bars. LOOK at the main menu before every click there, 'Continue Campaign'
+  sits right above 'Battle'. Next battle from byte 1,600,627,026 (re-measure).
+- ROUND 227 (2026-12-24, TUNING, TEST PACK c62834a1..., replaced by round 228; NO workbook; tracker 10.104;
   `docs\WH3_round227_all_button.md`). USER: "Please fix" (the ALL button showed only after ONE unit's wheel). BUILT:
   FOURTH.hud_panel (root:Find("hud_battle", false)) in FOURTH.all_badge_tick when badge_parent is unknown, own_fails.
-  Harness 225: 8,892 / 0, RED on the pre-round files, the cast trace matches apart from the 3 probe casts. NOT SEEN IN
-  GAME. The RELEASE PACK WAS NOT REBUILT: the Workshop carries round 224.
+  Harness 225: 8,892 / 0, RED on the pre-round files, the cast trace matches apart from the 3 probe casts. CONFIRMED
+  IN GAME (round 228).
 - ROUNDS 225-226 (2026-12-24, TUNING, TEST PACK 922bc8d0..., replaced by round 227; NO workbook; tracker 10.102-10.103;
   `docs\WH3_round225_live_reads.md`, `docs\WH3_round226_live_readiness.md`). USER: stats 'in real time ... instead of
   reading from a table', readiness 'instead of what we are doing right now with the timer', the test battles run by
@@ -408,7 +417,7 @@ mod; `steam-workshop-research\references\rpfm-server-protocol.md` for the pack t
   TEST DAY (archive\logs\battle_20261224_r226_testday.txt, 18 battles run by Claude, tools\analyze_testday.py): 109
   abilities, 446 orders accepted, 2 refused, 0 errors. Optional, not built: hold an ability when the
   game says can = false without a visible reason (live_lock returns nil there; the refusals' cause is NOT proven).
-  Next battle from byte 1,591,179,945 (re-measure).
+  (Next battle: see round 228.)
 - WORKSHOP CARRIES ROUND 224 (user 2026-12-11: 'Updated, remove it and paste the change note. Also started a battle,
   didn't see any issues'): release pack md5 dd16e08b... uploaded by the user, the local copy removed from the data
   folder (archive/packs/removed_from_game/), the 11 Dec change note pasted by Claude (change_notes_round224.txt,

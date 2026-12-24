@@ -9068,3 +9068,14 @@ any selection that owns an ability of ours, the whole army included. No trigger,
 
 **Proof:** harness 225, every section, 8,892 checks / 0 failures, RED on the pre-round files, every build gate passed, the
 cast trace matches apart from the 3 probe casts. Test pack md5 c62834a1... Not seen in game yet. NO workbook.
+
+### 10.105 Round 228 (tuning) - the arm-everything button leaves with the selection (2026-12-24)
+
+**Field:** round 227 confirmed in game (whole army selected first, one click armed 16 abilities on 9 units). The button
+stayed on screen after that first selection was cleared.
+
+**Change** (`docs/WH3_round227_all_button.md`, second part): the last selected unit's own card decides whether it still
+counts. No trigger, roster or trigger-text change.
+
+**Proof:** harness 226, every section, 8,904 checks / 0 failures, RED on the round-227 files, the cast trace matches apart
+from the 3 probe casts, confirmed in a second battle. Test pack md5 996c5f7e... NO workbook.

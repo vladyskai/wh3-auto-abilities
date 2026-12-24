@@ -25281,6 +25281,9 @@ function FOURTH.all_targets()
 	end
 	if #targets == 0 and not selection_callback_alive and selected_unit_id ~= nil then
 		targets[1] = selected_unit_id
+		-- ROUND 228 (field 2026-12-24): the tracker keeps the last unit when nothing is selected; its own card knows better
+		local st = FOURTH.card_states ~= nil and FOURTH.card_states[tostring(selected_unit_id)] or nil
+		if st ~= nil and FOURTH.CARD_UNSELECTED_STATES[st] == true then targets[1] = nil end
 	end
 	return targets
 end
@@ -25668,6 +25671,7 @@ local function read_tracked_card_states()
 	--     card-added id is dropped again once the cards stop reporting it,
 	--     so the reconciliation can never leave a phantom behind.
 	if next(found) ~= nil then
+		FOURTH.card_states = states   -- ROUND 228: read by FOURTH.all_targets
 		if not selection_callback_alive then
 			selected_ui_ids = selected
 		else
