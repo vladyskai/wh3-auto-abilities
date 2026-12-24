@@ -399,7 +399,12 @@ mod; `steam-workshop-research\references\rpfm-server-protocol.md` for the pack t
   WAITING FOR RULINGS: the 1.6 clock, IsFiringMissiles for the firing flag, spells counted as recharging, the Workshop
   update. Read a battle with tools\analyze_livelock.py <log> --from <offset>. Claude can start the game and fight:
   launcher through steam://rungameid/1142710, tools\game_click.ps1 (via the screen corner), game_rel.ps1 (no camera
-  pan), game_shot.ps1. Next battle from byte 1,250,530,578 (re-measure).
+  pan), game_shot.ps1.
+  TEST DAY (archive\logs\battle_20261224_r226_testday.txt, 18 battles run by Claude, tools\analyze_testday.py): 109
+  abilities, 446 orders accepted, 2 refused, 0 errors. PROPOSED, NOT BUILT: (a) hold an ability when the game says
+  can = false without a visible reason (37 rows, no order ever accepted in that state: live_lock returns nil there today),
+  (b) the arm-everything button shows only after ONE unit with an ability of ours was selected on its own.
+  Next battle from byte 1,591,179,945 (re-measure).
 - WORKSHOP CARRIES ROUND 224 (user 2026-12-11: 'Updated, remove it and paste the change note. Also started a battle,
   didn't see any issues'): release pack md5 dd16e08b... uploaded by the user, the local copy removed from the data
   folder (archive/packs/removed_from_game/), the 11 Dec change note pasted by Claude (change_notes_round224.txt,

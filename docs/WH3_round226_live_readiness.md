@@ -60,6 +60,36 @@ Log: `archive/logs/battle_20261224_r226_live.txt` (from byte 1,237,198,814).
 - NOT seen in this battle: a decision that changed because of the live armour. The armour of every target it chose was
   equal to the table's.
 
+## The test day (2026-12-24, 16:17 to 17:52, 18 battles run by Claude)
+
+Skirmishes of about 40 v 40 with generated armies, 17 different races on our side (not played there: Empire, Kislev,
+Slaanesh, Tomb Kings, Vampire Counts, Daemons). Log: `archive/logs/battle_20261224_r226_testday.txt`, read with
+`tools/analyze_testday.py`.
+
+| | Result |
+|---|---|
+| Different abilities cast | 109 |
+| Orders the game accepted | 446 |
+| Orders the game refused | 2 |
+| Casts whose effect could be checked in the game's state afterwards | 316, of which 314 took effect |
+| Released before the counted timer | 74 times |
+| Script errors | 0 |
+| Units whose live armour left the table's value | 536 of 1,462 |
+| Polls, without the log and the probes, at normal speed | 1.6 to 10.4 ms of every second |
+
+- The two casts without effect are Crippling Throw by Ogre Hunters. The game forbids it in melee, and the enemy reached
+  them during the wind-up. No use was spent and the mod ordered it again later.
+- One refusal is the same Hunter in melee, one is Potion of Foolhardiness on a Marauder Chieftain. Both fell close to
+  moments in which the game said "cannot be cast" with no recharge, no running effect and uses left. The mod then lets
+  its old checks decide. In 37 logged rows of that kind no order was ever accepted, so holding the ability there looks
+  safe. PROPOSED, NOT BUILT: today it costs an 8 s wait.
+- One logged target choice used a live armour that differs from the table: Windblade on Phoenix Guard (83, table 110).
+- The Dwarf battle was played twice: the first time the arm-everything click switched everything OFF (all was armed by
+  default) and the mod correctly cast nothing.
+- FOUND (older than this round, not fixed): the arm-everything button appears only after ONE unit with an ability of
+  ours has been selected on its own. Selecting the whole army first shows no button.
+- NOT covered: sieges, campaign battles, several armies on a side, multiplayer.
+
 ## Not done, needs a ruling
 
 1. The mod's clock: a poll is counted as 0.25 s but takes 0.4 s of battle time. The timer no longer matters for

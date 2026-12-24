@@ -9056,3 +9056,5 @@ No trigger, roster or trigger-text change.
 
 **Proof:** harness 224, every section, 8,858 checks / 0 failures, RED on the pre-round files, every build gate passed, the
 cast trace matches apart from the 3 probe casts. Test pack md5 922bc8d0... In battle: see the round document. NO workbook.
+
+**Test day (2026-12-24):** 18 battles, 109 abilities, 446 orders accepted, 2 refused, 0 script errors.
