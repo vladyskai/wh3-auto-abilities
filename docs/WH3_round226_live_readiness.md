@@ -79,14 +79,14 @@ Slaanesh, Tomb Kings, Vampire Counts, Daemons). Log: `archive/logs/battle_202612
 
 - The two casts without effect are Crippling Throw by Ogre Hunters. The game forbids it in melee, and the enemy reached
   them during the wind-up. No use was spent and the mod ordered it again later.
-- One refusal is the same Hunter in melee, one is Potion of Foolhardiness on a Marauder Chieftain. Both fell close to
-  moments in which the game said "cannot be cast" with no recharge, no running effect and uses left. The mod then lets
-  its old checks decide. In 37 logged rows of that kind no order was ever accepted, so holding the ability there looks
-  safe. PROPOSED, NOT BUILT: today it costs an 8 s wait.
+- One refusal is the same Hunter in melee, one is Potion of Foolhardiness on a Marauder Chieftain. Both fell within
+  about 8 s of moments in which the game said "cannot be cast" with no recharge, no running effect and uses left. The
+  mod then lets its old checks decide. That this caused the refusals is NOT PROVEN: no order was tried in any of the 37
+  logged rows of that kind. A refusal costs an 8 s wait and no use. Not a bug as such, nothing built.
 - One logged target choice used a live armour that differs from the table: Windblade on Phoenix Guard (83, table 110).
 - The Dwarf battle was played twice: the first time the arm-everything click switched everything OFF (all was armed by
   default) and the mod correctly cast nothing.
-- FOUND (older than this round, not fixed): the arm-everything button appears only after ONE unit with an ability of
+- FOUND (older than this round, FIXED in round 227): the arm-everything button appears only after ONE unit with an ability of
   ours has been selected on its own. Selecting the whole army first shows no button.
 - NOT covered: sieges, campaign battles, several armies on a side, multiplayer.
 

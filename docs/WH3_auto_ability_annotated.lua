@@ -25025,7 +25025,7 @@ FOURTH.ALL_ICON = "ui/skins/default/icon_abilities.png"
 -- the toggle's pressed family of states (the engine moves between them on hover and press by itself)
 FOURTH.ALL_PRESSED = { selected = true, selected_hover = true, selected_down = true, selected_down_off = true,
 	selected_inactive = true }
-FOURTH.all_state = { badge = nil, attempts = 0, shown = false }
+FOURTH.all_state = { badge = nil, attempts = 0, own_fails = 0, shown = false }
 
 -- ============================================================================
 -- ROUND 187 - THE BADGES FOLLOW THE WHEEL AT ANY RESOLUTION OR UI SCALE (user 2026-11-21: "we need to fix the UI
@@ -25080,12 +25080,27 @@ function FOURTH.ui_shift_tick()
 	end
 end
 
+-- ROUND 227 (user 2026-12-24): the panel every badge sits on, asked for by name. badge_parent used to be learned only
+-- from an ability button, so a selection without a wheel (the whole army) had no ALL button until ONE unit with an
+-- ability of ours had been selected.
+function FOURTH.hud_panel()
+	local ok, hud = pcall(function()
+		local raw = core:get_ui_root():Find("hud_battle", false)
+		if not raw then return nil end
+		return UIComponent(raw)
+	end)
+	if ok then return hud end
+	return nil
+end
+
 function FOURTH.all_badge_tick()
 	local st = FOURTH.all_state
 	-- ROUND 153: shown while ANY selected unit owns any ability of ours (not only when ability badges show: two
 	-- selected units with no shared ability show no ability badge, but ALL must stay)
 	local any = FOURTH.all_selection_has_ours()
 	if st.badge == nil then
+		local own = any and badge_parent == nil and st.own_fails < MAX_BADGE_ATTEMPTS   -- ROUND 227
+		if own then badge_parent = FOURTH.hud_panel() end
 		if not any or badge_parent == nil or st.attempts >= MAX_BADGE_ATTEMPTS then return end
 		st.attempts = st.attempts + 1
 		local ok, err = pcall(function()
@@ -25102,6 +25117,9 @@ function FOURTH.all_badge_tick()
 		end)
 		if not ok then
 			discard_badge(st)
+			if own then   -- ROUND 227: forget the panel; an ability badge may still teach it, with its own tries
+				badge_parent, st.own_fails, st.attempts = nil, st.own_fails + 1, st.attempts - 1
+			end
 			FOURTH.all_said("ALL badge: create attempt raised: " .. tostring(err))
 			return
 		end

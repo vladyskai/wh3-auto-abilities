@@ -19213,10 +19213,12 @@ function FOURTH.recharging_count(unit)
 	local id = nil
 	pcall(function() id = tostring(unit:unique_ui_id()) end)
 	if id == nil then return 0 end
-	local t = FOURTH.recharge_until[id]
-	if t == nil then return 0 end
 	local skip = {}
 	for _, k in ipairs(FOURTH.rc_self_keys or {}) do skip[k] = true end
+	local live = FOURTH.live_recharging(id, skip)   -- ROUND 226: the game's own recharge, the player's casts included
+	if live ~= nil then return live end
+	local t = FOURTH.recharge_until[id]
+	if t == nil then return 0 end
 	local n = 0
 	for k, until_tick in pairs(t) do
 		if until_tick > tick_count and not skip[k] then n = n + 1 end
@@ -19565,6 +19567,188 @@ function FOURTH.evaluate_enemy_wavering(unit, routing)
 end
 
 -- ============================================================================
+-- ROUND 225 - THE CONTEXT PROBE (read-only, test build only: it runs from the
+-- map probe, which the release build removes). The game's own UI objects
+-- (documentation/ui/documentation.html in data.pack) promise, per unit, the
+-- current value of every card stat and, per ability, the seconds of recharge
+-- left, the uses left and whether it can be cast now. This writes what they
+-- answer in a real battle, for both sides, next to what the mod believes.
+-- Nothing here casts, orders or changes anything.
+--   CTX_EXPR  one test expression, its answer and its cost (once per battle)
+--   CTX_STAT  a unit's stats as value/base, when one changed
+--   CTX_ABIL  one ability of ours, when its state changed (and every 5 s
+--             while it recharges)
+--   CTX_LIVE  a unit's effects and flags, when one changed
+--   CTX_COST  every 10 s: calls and milliseconds
+-- ============================================================================
+FOURTH.ctx = { stat = {}, abil = {}, live = {}, calls = 0, ms = 0, errors = 0, turn = 0 }
+FOURTH.CTX_STATS = { "stat_melee_attack", "stat_melee_defence", "stat_armour", "stat_weapon_damage",
+	"stat_charge_bonus", "stat_morale", "scalar_speed", "stat_ammo", "scalar_missile_range",
+	"stat_missile_strength", "stat_health", "stat_mass", "stat_reloading" }
+function FOURTH.ctx_get(id, expr)
+	local c = FOURTH.ctx
+	c.calls = c.calls + 1
+	local ok, v = pcall(common.get_context_value, "CcoBattleUnit", id, expr)
+	if not ok then
+		c.errors = c.errors + 1
+		c.err = tostring(v)
+		return nil   -- one value only: tonumber() must never see the error text
+	end
+	c.err = nil
+	return v
+end
+function FOURTH.ctx_text(v)
+	if v == nil then return "-" end
+	if type(v) == "number" then
+		if v == math.floor(v) then return string.format("%d", v) end
+		return string.format("%.2f", v)
+	end
+	return tostring(v)
+end
+-- the test expressions: each once, with its cost over 20 calls
+function FOURTH.ctx_exprs(id, side)
+	local L = "BattleAbilityList"
+	local one = 'SetupAbilityContext.RecordKey + "=" + RemainingUses + "/" + RechargeTimeRemainingSecs + "/" + CanCurrentlyPerform'
+	local list = { "UniqueUiId", "HealthPercent", "HealthValue", "FatigueState", "MoralePercent", "IsForceRampage",
+		"IsOutOfControl", "IsFiringMissiles", "ReloadPercentMax", "PrimaryAmmoPercent", "DamageInflictedRecently",
+		"ActiveEffectList(true).Size", "UnitDetailsContext.StatList.Size",
+		'UnitDetailsContext.StatContextFromKey("stat_melee_attack").Value',
+		'UnitDetailsContext.StatContextFromKey("stat_melee_attack").ValueBase',
+		'UnitDetailsContext.StatContextFromKey("stat_melee_attack").DisplayedValue',
+		'UnitDetailsContext.BaseStatValueFromKey("stat_melee_attack")',
+		'UnitDetailsContext.StatList.JoinString(Key + "=" + Value, ";")',
+		'UnitDetailsContext.StatList.JoinString(Key + "=" + Value + "/" + ValueBase, ";")',
+		'JoinString(UnitDetailsContext.StatList, Key + "=" + Value, ";")',
+		L .. ".Size", L .. ".At(0).SetupAbilityContext.RecordKey", L .. ".At(0).RechargeTimeRemainingSecs",
+		L .. ".At(0).RemainingUses", L .. ".At(0).CanCurrentlyPerform", L .. ".At(0).CurrentState",
+		L .. '.JoinString(SetupAbilityContext.RecordKey, ";")', L .. ".JoinString(" .. one .. ', ";")',
+		"JoinString(" .. L .. ", " .. one .. ', ";")',
+		L .. '.Filter(SetupAbilityContext.RecordKey == "x").Size',
+		"AbilityList.Size", "CooldownPassiveAbilityList.Size" }
+	for i = 1, #list do
+		local v = FOURTH.ctx_get(id, list[i])
+		local err = FOURTH.ctx.err
+		local t0 = os.clock()
+		if err == nil then for _ = 1, 20 do pcall(common.get_context_value, "CcoBattleUnit", id, list[i]) end end
+		log(string.format("CTX_EXPR side=%s id=%s us=%.0f type=%s expr=%s => %s", side, tostring(id),
+			(os.clock() - t0) * 50000, type(v), list[i], (err ~= nil) and ("ERROR " .. err) or FOURTH.ctx_text(v)))
+	end
+end
+function FOURTH.ctx_stats(id, side, t)
+	local parts = {}
+	for i = 1, #FOURTH.CTX_STATS do
+		local at = 'UnitDetailsContext.StatContextFromKey("' .. FOURTH.CTX_STATS[i] .. '")'
+		local v = FOURTH.ctx_get(id, at .. ".Value")
+		if v ~= nil then
+			parts[#parts + 1] = FOURTH.CTX_STATS[i] .. "=" .. FOURTH.ctx_text(v) .. "/" .. FOURTH.ctx_text(FOURTH.ctx_get(id, at .. ".ValueBase"))
+		end
+	end
+	local s = table.concat(parts, " ")
+	if FOURTH.ctx.stat[id] ~= s then
+		FOURTH.ctx.stat[id] = s
+		log("CTX_STAT t=" .. t .. " side=" .. side .. " id=" .. tostring(id) .. " " .. s)
+	end
+end
+function FOURTH.ctx_abils(id, unit, side, t, now)
+	local n = tonumber(FOURTH.ctx_get(id, "BattleAbilityList.Size"))
+	if n == nil then return end
+	for i = 0, n - 1 do
+		local at = "BattleAbilityList.At(" .. i .. ")."
+		local key = FOURTH.ctx_get(id, at .. "SetupAbilityContext.RecordKey")
+		if key ~= nil and (side == "E" or ALL_ABILITY_KEYS_SET[key]) then
+			local rech = tonumber(FOURTH.ctx_get(id, at .. "RechargeTimeRemainingSecs")) or -99
+			local wind = tonumber(FOURTH.ctx_get(id, at .. "WindUpTimeRemainingSecs")) or -99
+			local api = "-"
+			if side == "P" then pcall(function() api = tostring(unit:can_perform_special_ability(key)) end) end
+			local s = "uses=" .. FOURTH.ctx_text(FOURTH.ctx_get(id, at .. "RemainingUses"))
+				.. " can=" .. FOURTH.ctx_text(FOURTH.ctx_get(id, at .. "CanCurrentlyPerform")) .. " api=" .. api
+				.. " active=" .. FOURTH.ctx_text(FOURTH.ctx_get(id, at .. "IsActive"))
+				.. " enabled=" .. FOURTH.ctx_text(FOURTH.ctx_get(id, at .. "IsRechargeEnabled"))
+				.. " state=" .. FOURTH.ctx_text(FOURTH.ctx_get(id, at .. "CurrentState"))
+				.. " winding=" .. tostring(wind > 0) .. " recharging=" .. tostring(rech > 0)
+			local slot = tostring(id) .. " " .. key
+			local old = FOURTH.ctx.abil[slot]
+			if old == nil or old.s ~= s or (rech > 0 and now - old.at >= 5) then
+				FOURTH.ctx.abil[slot] = { s = s, at = now }
+				log("CTX_ABIL t=" .. t .. " side=" .. side .. " id=" .. tostring(id) .. " key=" .. key .. " recharge="
+					.. string.format("%.2f", rech) .. " windup=" .. string.format("%.2f", wind) .. " left="
+					.. FOURTH.ctx_text(FOURTH.ctx_get(id, at .. "ActiveTimeRemainingSecs")) .. " " .. s)
+			end
+		end
+	end
+end
+function FOURTH.ctx_live(id, side, t)
+	local parts = {}
+	local names = { "FatigueState", "MoraleState", "IsForceRampage", "IsOutOfControl", "IsFiringMissiles",
+		"IsUnderMissileAttack", "IsInMelee", "IsWavering", "IsRouting", "IsTerrified", "IsVisible" }
+	for i = 1, #names do parts[i] = names[i] .. "=" .. FOURTH.ctx_text(FOURTH.ctx_get(id, names[i])) end
+	local fx = {}
+	local n = tonumber(FOURTH.ctx_get(id, "ActiveEffectList(true).Size")) or 0
+	for i = 0, math.min(n, 12) - 1 do
+		fx[#fx + 1] = FOURTH.ctx_text(FOURTH.ctx_get(id, "ActiveEffectList(true).At(" .. i .. ").PhaseRecordContext.Key"))
+	end
+	local s = table.concat(parts, " ") .. " effects=" .. n .. ":" .. table.concat(fx, ",")
+	if FOURTH.ctx.live[id] ~= s then
+		FOURTH.ctx.live[id] = s
+		log("CTX_LIVE t=" .. t .. " side=" .. side .. " id=" .. tostring(id) .. " " .. s)
+	end
+end
+function FOURTH.ctx_units()
+	local list = {}
+	for i = 1, #(tracked_units or {}) do
+		local u = tracked_units[i] and tracked_units[i].unit
+		if u ~= nil then list[#list + 1] = { u = u, side = "P" } end
+	end
+	pcall(function()
+		local coll = bm:get_scriptunits_for_main_enemy_army_to_local_player()
+		for i = 1, coll:count() do list[#list + 1] = { u = coll:item(i).unit, side = "E" } end
+	end)
+	return list
+end
+-- one eighth of the units per poll: every unit once in 2 s
+function FOURTH.ctx_probe(tick)
+	if zz_badge_set == nil or nil == true then return end
+	local c = FOURTH.ctx
+	local now = tick * POLL_MS / 1000
+	local t = string.format("%.2f", now)
+	local t0 = os.clock()
+	local list = FOURTH.ctx_units()
+	if #list == 0 then return end
+	if c.tested == nil then
+		c.tested = true
+		for _, side in ipairs({ "P", "E" }) do
+			for i = 1, #list do
+				if list[i].side == side then
+					local id = list[i].u:unique_ui_id()
+					if side == "E" or #(owned_abilities_by_unit[tostring(id)] or owned_abilities_by_unit[id] or {}) > 0 then
+						FOURTH.ctx_exprs(id, side)
+						break
+					end
+				end
+			end
+		end
+	end
+	c.turn = (c.turn + 1) % 8
+	for i = 1, #list do
+		local e = list[i]
+		local ok, id = pcall(function() return e.u:unique_ui_id() end)
+		if ok and id ~= nil then
+			if e.side == "P" and (tick % 2) == 0 then FOURTH.ctx_abils(id, e.u, "P", t, now) end
+			if (i % 8) == c.turn then
+				FOURTH.ctx_stats(id, e.side, t)
+				FOURTH.ctx_live(id, e.side, t)
+				if e.side == "E" then FOURTH.ctx_abils(id, e.u, "E", t, now) end
+			end
+		end
+	end
+	c.ms = c.ms + (os.clock() - t0) * 1000
+	if (tick % 40) == 0 then
+		log(string.format("CTX_COST t=%s calls=%d ms=%.0f errors=%d units=%d", t, c.calls, c.ms, c.errors, #list))
+		c.calls, c.ms = 0, 0
+	end
+end
+
+-- ============================================================================
 -- ROUND 145 - THE BATTLEFIELD MAP PROBE (READ-ONLY; user request 2026-11-13).
 --   Every FOURTH.MAP_EVERY_S seconds of the conflict phase: one MAP row per unit
 --   of BOTH sides - our units from the mod's own tracked list, the enemy from
@@ -19764,6 +19948,7 @@ end
 
 function FOURTH.map_tick(tick)
 	pcall(FOURTH.raw_probe, tick)   -- ROUND 211: read-only
+	pcall(FOURTH.ctx_probe, tick)   -- ROUND 225: read-only
 	local rows = FOURTH.map_rows(tick)
 	if rows == nil then return end
 	for i = 1, #rows do log(rows[i]) end
@@ -19998,7 +20183,7 @@ FOURTH.ARMOUR_TAKES = 0.0075     -- base damage lost per armour point: the engin
 
 -- the share of one soldier of block e that one hit of this blast kills (1 when the type or the damage is unknown)
 function FOURTH.blob_kill(e, dmg)
-	local def = e.t and FOURTH.UNIT_DEF[e.t]
+	local def = FOURTH.def_of(e, FOURTH.UNIT_DEF)   -- ROUND 226: live
 	if def == nil or dmg == nil then return 1 end
 	local a = math.min(def[1], 100)
 	return math.min(1, (dmg[1] * (1 - FOURTH.ARMOUR_TAKES * a) + dmg[2]) / def[2])
@@ -20026,7 +20211,7 @@ end
 -- may this attack aim at block e at all? an AP-heavy attack needs armour of at least BLOB_AP_ARMOUR_MIN
 function FOURTH.blob_ap_ok(e, dmg)
 	if dmg == nil or dmg[3] ~= 1 then return true end
-	local def = e.t and (FOURTH.UNIT_DEF[e.t] or FOURTH.LARGE_DEF[e.t])   -- ROUND 151: large targets too
+	local def = FOURTH.def_of(e, FOURTH.UNIT_DEF) or FOURTH.def_of(e, FOURTH.LARGE_DEF)   -- ROUND 151: large targets too; ROUND 226: live
 	return def ~= nil and def[1] >= FOURTH.BLOB_AP_ARMOUR_MIN
 end
 
@@ -20174,12 +20359,12 @@ end
 function FOURTH.blob_large_value(e, key)
 	local shot = key and FOURTH.BLOB_SHOT[key]
 	local dmg = key and FOURTH.BLOB_DMG[key]
-	local def = e.t and FOURTH.LARGE_DEF[e.t]
+	local def = FOURTH.def_of(e, FOURTH.LARGE_DEF)   -- ROUND 226: live
 	if shot == nil or dmg == nil or def == nil or e.sv == nil or e.sv <= 0 then return nil end
 	local af = 1 - FOURTH.ARMOUR_TAKES * math.min(def[1], 100)
 	local per = (shot[2] + shot[4]) * af + shot[3] + dmg[1] * af + dmg[2]
 	local men0 = e.men0 or e.men
-	local cur = def[2] * men0 * (e.hp_frac or (e.men / men0))
+	local cur = def[3] or (def[2] * men0 * (e.hp_frac or (e.men / men0)))   -- ROUND 226: the live hit points
 	if cur <= 0 then return nil end
 	return e.sv * math.min(1, shot[1] * per / cur)
 end
@@ -20349,10 +20534,10 @@ function FOURTH.evaluate_enemy_blob(unit, routing)
 			(gap ~= nil) and string.format("%.1fm away (needs > %sm)", gap, tostring(r + FOURTH.BLOB_MARGIN_M)) or "not near",
 			(d ~= nil) and string.format("%.1f", d) or "?", tostring(FOURTH.eg_range_m))
 	end
-	local def = tgt.t and FOURTH.UNIT_DEF[tgt.t]
+	local def = FOURTH.def_of(tgt, FOURTH.UNIT_DEF)   -- ROUND 226: live
 	return string.format("infantry blob (targeting %s): value destroyed %.0f (armour %s, %.0f%% of a soldier per hit,"
 		.. " value %s per soldier); %d enemy soldiers in the %sm blast (line %d), %d unit(s);"
-		.. " ours %s; distance %sm bound %sm", etype, val or 0, def and tostring(def[1]) or "?",
+		.. " ours %s; distance %sm bound %sm", etype, val or 0, def and string.format("%.0f", def[1]) or "?",
 		100 * FOURTH.blob_kill(tgt, key and FOURTH.BLOB_DMG[key]), tgt.vps and string.format("%.1f", tgt.vps) or "?",
 		math.floor(sc + 0.5), tostring(r), FOURTH.blob_need(r), un,
 		(gap ~= nil) and string.format("%.1fm away (needs > %sm)", gap, tostring(r + FOURTH.BLOB_MARGIN_M)) or "not near",
@@ -21565,7 +21750,7 @@ function FOURTH.shot_pick(unit, m, kind, large_only, nosafe)
 		elseif kind == "value" then   -- ROUND 158: any enemy the class allows, the most valuable
 			s1 = e.value or 0
 		elseif kind == "armour" then
-			local def = e.t and FOURTH.UNIT_DEF[e.t]
+			local def = FOURTH.def_of(e, FOURTH.UNIT_DEF)   -- ROUND 226: live
 			ok_kind = (def ~= nil)
 			s1 = def and def[1] or 0
 			s2 = e.vps or 0
@@ -21615,7 +21800,7 @@ function FOURTH.shot_still_ok(enemy, unit)
 			if (kind == "single" or kind == "drain" or kind == "finisher") and not (e.t ~= nil and FOURTH.class_keys.single[e.t] == true) then
 				return false
 			end
-			if kind == "armour" and not (e.t ~= nil and FOURTH.UNIT_DEF[e.t] ~= nil) then return false end
+			if kind == "armour" and not FOURTH.def_of(e, FOURTH.UNIT_DEF) then return false end   -- ROUND 226: live
 			if kind == "execute" and not FOURTH.exec_ok(e) then return false end   -- ROUND 157
 			if kind == "area" and e.men < FOURTH.area_min() then return false end
 			if kind == "models" and e.men < FOURTH.MODELS_FLOOR then return false end   -- ROUND 178
@@ -24069,6 +24254,159 @@ function FOURTH.charge_hold_ready_on_screen(ui_id, ability, held_until)
 end
 
 -- ============================================================================
+-- ROUND 226 - THE GAME'S OWN ANSWER INSTEAD OF A TIMER AND A TABLE (user 2026-12-24: "identify all the units stats in
+-- real time during the battle instead of reading from a table. Additionally, to identify if an ability is ready,
+-- instead of what we are doing right now with the timer"). Proven in a battle in round 225
+-- (docs/WH3_round225_live_reads.md): the interface objects answer for every unit, selected or not.
+--   FOURTH.live_abilities(id)  every ability of a unit in ONE read, once per poll: uses left (-1 = no limit), seconds
+--                              of recharge left, may it be cast now, is its effect running, seconds of wind-up left.
+--   FOURTH.live_lock(id, ab)   true  = the game says no (recharging, effect running, no use left, winding up), or our
+--                                      own order has not started yet
+--                              false = ready: the counted recharge (the charge hold) is dropped
+--                              nil   = no answer: the counted timers decide, as before this round
+--     After an accepted order the game answers "ready" until the wind-up begins (seen: 2.25 counted seconds) and again
+--     for a moment between the wind-up and the recharge. So "ready" is believed only once the cast was seen to take
+--     (locked, or a use gone), or after LIVE_SETTLE_S with no sign of it (the engine swallowed the order), or
+--     LIVE_AFTER_WIND_S after the last sight of the wind-up.
+--     A "no" WITHOUT a reason we can see is not believed: it answers nil and the old checks decide.
+--   FOURTH.live_def(e)         { armour, hit points per living soldier, hit points of the whole unit } now, read again
+--                              every LIVE_DEF_EVERY polls. FOURTH.def_of(e, tab) = live, else the generated table's row.
+-- Every read is pcall'd and FAILS BACK to the timers and the tables.
+-- ============================================================================
+FOURTH.LIVE_SETTLE_S = 5        -- counted seconds an accepted order may show no sign before it may be ordered again
+FOURTH.LIVE_AFTER_WIND_S = 2    -- counted seconds after the wind-up was last seen running
+FOURTH.LIVE_DEF_EVERY = 4       -- polls between two reads of one unit's armour and health
+FOURTH.LIVE_ABILITY_EXPR = 'BattleAbilityList.JoinString(SetupAbilityContext.RecordKey + "=" + RemainingUses + "/"'
+	.. ' + RechargeTimeRemainingSecs + "/" + CanCurrentlyPerform + "/" + IsActive + "/" + WindUpTimeRemainingSecs, ";")'
+FOURTH.LIVE_ARMOUR_EXPR = 'UnitDetailsContext.StatContextFromKey("stat_armour").Value'
+FOURTH.live_cache = {}          -- unit id -> { tick, abilities }
+FOURTH.live_cast = {}           -- unit id -> { marker -> { at = poll, uses, wound } } for an accepted order
+FOURTH.live_defs = {}           -- unit id -> { tick, def }
+FOURTH.live_no_reason = {}      -- ability key -> true once the unexplained "no" was logged
+
+function FOURTH.live_read(id, expr)
+	local ok, v = pcall(function() return common.get_context_value("CcoBattleUnit", id, expr) end)
+	if ok then return v end
+	return nil
+end
+
+function FOURTH.live_abilities(ui_id)
+	local slot = tostring(ui_id)
+	local c = FOURTH.live_cache[slot]
+	if c ~= nil and c.tick == tick_count then return c.map end
+	local map = nil
+	local text = FOURTH.live_read(tonumber(ui_id) or ui_id, FOURTH.LIVE_ABILITY_EXPR)
+	if type(text) == "string" then
+		for k, u, r, c2, a, w in string.gmatch(text,
+			"([^;=]+)=([%-%d%.]+)/([%-%d%.]+)/(%a+)/(%a+)/([%-%d%.]+)") do
+			local uses, rech, wind = tonumber(u), tonumber(r), tonumber(w)
+			if uses ~= nil and rech ~= nil and wind ~= nil then
+				map = map or {}
+				map[k] = { uses = uses, recharge = rech, can = (c2 == "true"), active = (a == "true"), wind = wind }
+			end
+		end
+	end
+	FOURTH.live_cache[slot] = { tick = tick_count, map = map }
+	return map
+end
+
+-- the entry's own row: one that can be cast before one that cannot (an entry may list several keys)
+function FOURTH.live_state(ui_id, ability)
+	local map = FOURTH.live_abilities(ui_id)
+	if map == nil then return nil end
+	local s, key = nil, nil
+	for _, k in ipairs(ability.keys) do
+		local r = map[k]
+		if r ~= nil and (s == nil or (r.can and not s.can)) then s, key = r, k end
+	end
+	return s, key
+end
+
+-- an order of ours was accepted: remember it until the game shows that it took
+function FOURTH.live_note(ui_id, ability)
+	local s = FOURTH.live_state(ui_id, ability)
+	if s == nil then return end
+	local slot = tostring(ui_id)
+	if FOURTH.live_cast[slot] == nil then FOURTH.live_cast[slot] = {} end
+	FOURTH.live_cast[slot][ability.marker] = { at = tick_count, uses = s.uses, wound = false }
+end
+
+function FOURTH.live_lock(ui_id, ability)
+	local s, key = FOURTH.live_state(ui_id, ability)
+	if s == nil then return nil end
+	local mk = ability.marker
+	local mine = FOURTH.live_cast[tostring(ui_id)]
+	local rec = (mine ~= nil and mine[mk]) or nil
+	if s.wind > 0 then
+		if rec ~= nil then rec.at, rec.wound = tick_count, true end
+		return true
+	end
+	if not s.can then
+		if s.recharge > 0 or s.active or s.uses == 0 then
+			if rec ~= nil then mine[mk] = nil end   -- the order took
+			return true
+		end
+		if FOURTH.live_no_reason[key] == nil then
+			FOURTH.live_no_reason[key] = true
+			log("LIVE: the game says " .. tostring(key) .. " on unit " .. tostring(ui_id)
+				.. " cannot be cast, with no recharge, no effect and uses left: the old checks decide")
+		end
+		return nil
+	end
+	if rec ~= nil then
+		local took = (not rec.wound and ability.wind_up_s == nil and rec.uses >= 0 and s.uses < rec.uses)
+		if not took then
+			local settle = rec.wound and FOURTH.LIVE_AFTER_WIND_S
+				or math.max(FOURTH.LIVE_SETTLE_S, (ability.wind_up_s or 0) + IN_FLIGHT_SETTLE_SECONDS)
+			if (tick_count - rec.at) < (settle * 1000) / POLL_MS then return true end
+		end
+		mine[mk] = nil
+	end
+	local cu = charge_gate.until_tick[ui_id]
+	if ability.charge_s ~= nil and cu ~= nil and cu[mk] ~= nil then
+		if tick_count < cu[mk] then
+			log("LIVE: " .. tostring(mk) .. " on unit " .. tostring(ui_id) .. " is ready, the counted timer would hold it "
+				.. string.format("%.1f", (cu[mk] - tick_count) * POLL_MS / 1000) .. "s longer")
+		end
+		cu[mk] = nil
+	end
+	return false
+end
+
+-- how many of a unit's abilities (the keys the mod knows, <skip> excluded) are recharging now; nil = no answer
+function FOURTH.live_recharging(ui_id, skip)
+	local map = FOURTH.live_abilities(ui_id)
+	if map == nil then return nil end
+	local n = 0
+	for k, r in pairs(map) do
+		if r.recharge > 0 and ALL_ABILITY_KEYS_SET[k] and not skip[k] then n = n + 1 end
+	end
+	return n
+end
+
+function FOURTH.live_def(e)
+	if e.unit == nil or e.men == nil or e.men <= 0 then return nil end
+	local slot = e.id
+	if slot == nil then pcall(function() slot = tostring(e.unit:unique_ui_id()) end) end
+	if slot == nil then return nil end
+	local id = tonumber(slot) or slot
+	local c = FOURTH.live_defs[slot]
+	if c ~= nil and tick_count >= c.tick and (tick_count - c.tick) < FOURTH.LIVE_DEF_EVERY then return c.def end
+	local a = tonumber(FOURTH.live_read(id, FOURTH.LIVE_ARMOUR_EXPR) or nil)
+	local hp = a and tonumber(FOURTH.live_read(id, "HealthValue") or nil)
+	local def = nil
+	if a ~= nil and a >= 0 and hp ~= nil and hp > 0 then def = { a, hp / e.men, hp } end
+	FOURTH.live_defs[slot] = { tick = tick_count, def = def }
+	return def
+end
+
+function FOURTH.def_of(e, tab)
+	local d = FOURTH.live_def(e)
+	if d ~= nil then return d end
+	return e.t and tab[e.t]
+end
+
+-- ============================================================================
 -- ROUND 220 - NO EVALUATOR CALL WHILE THE CAST CANNOT GO OUT (field: the evaluators cost 61 ms of every second with
 -- 40 units and 37 active abilities). The three cases below are the ones in which FOURTH.try_pair did nothing with the
 -- evaluator's answer: (1) a counted recharge is running (a multi-use ability), unless the selected unit's button
@@ -24077,6 +24415,7 @@ end
 -- ============================================================================
 function FOURTH.locked_now(ui_id, ability)
 	local mk = ability.marker
+	if FOURTH.live_lock(ui_id, ability) == true then return true end   -- ROUND 226: the game's own answer first
 	if ability.charge_s ~= nil then
 		local cu = charge_gate.until_tick[ui_id]
 		local held = (cu ~= nil and cu[mk]) or nil
@@ -24278,6 +24617,7 @@ function FOURTH.try_pair(script_unit, unit, ability, ui_id, ability_key, reason,
 				elseif outcome == "fired" then
 					-- a real fire ends the cooldown episode
 					FOURTH.note_own_order(ready_key)   -- ROUND 209: the game will report this order back
+					FOURTH.live_note(ui_id, ability)   -- ROUND 226: until the game shows that it took
 					FOURTH.rescan_soon(tostring(ui_id))   -- ROUND 210: the cast may be a transformation
 					-- ROUND 130: Restock! - the refilled ally is skipped by every caster
 					-- for RESTOCK_CLAIM_S, so two casters never refill it twice.
@@ -26483,7 +26823,7 @@ FOURTH.ALL_ICON = "ui/skins/default/icon_abilities.png"
 -- the toggle's pressed family of states (the engine moves between them on hover and press by itself)
 FOURTH.ALL_PRESSED = { selected = true, selected_hover = true, selected_down = true, selected_down_off = true,
 	selected_inactive = true }
-FOURTH.all_state = { badge = nil, attempts = 0, shown = false }
+FOURTH.all_state = { badge = nil, attempts = 0, own_fails = 0, shown = false }
 
 -- ============================================================================
 -- ROUND 187 - THE BADGES FOLLOW THE WHEEL AT ANY RESOLUTION OR UI SCALE (user 2026-11-21: "we need to fix the UI
@@ -26538,12 +26878,27 @@ function FOURTH.ui_shift_tick()
 	end
 end
 
+-- ROUND 227 (user 2026-12-24): the panel every badge sits on, asked for by name. badge_parent used to be learned only
+-- from an ability button, so a selection without a wheel (the whole army) had no ALL button until ONE unit with an
+-- ability of ours had been selected.
+function FOURTH.hud_panel()
+	local ok, hud = pcall(function()
+		local raw = core:get_ui_root():Find("hud_battle", false)
+		if not raw then return nil end
+		return UIComponent(raw)
+	end)
+	if ok then return hud end
+	return nil
+end
+
 function FOURTH.all_badge_tick()
 	local st = FOURTH.all_state
 	-- ROUND 153: shown while ANY selected unit owns any ability of ours (not only when ability badges show: two
 	-- selected units with no shared ability show no ability badge, but ALL must stay)
 	local any = FOURTH.all_selection_has_ours()
 	if st.badge == nil then
+		local own = any and badge_parent == nil and st.own_fails < MAX_BADGE_ATTEMPTS   -- ROUND 227
+		if own then badge_parent = FOURTH.hud_panel() end
 		if not any or badge_parent == nil or st.attempts >= MAX_BADGE_ATTEMPTS then return end
 		st.attempts = st.attempts + 1
 		local ok, err = pcall(function()
@@ -26560,6 +26915,9 @@ function FOURTH.all_badge_tick()
 		end)
 		if not ok then
 			discard_badge(st)
+			if own then   -- ROUND 227: forget the panel; an ability badge may still teach it, with its own tries
+				badge_parent, st.own_fails, st.attempts = nil, st.own_fails + 1, st.attempts - 1
+			end
 			FOURTH.all_said("ALL badge: create attempt raised: " .. tostring(err))
 			return
 		end

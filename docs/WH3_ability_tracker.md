@@ -9058,3 +9058,13 @@ No trigger, roster or trigger-text change.
 cast trace matches apart from the 3 probe casts. Test pack md5 922bc8d0... In battle: see the round document. NO workbook.
 
 **Test day (2026-12-24):** 18 battles, 109 abilities, 446 orders accepted, 2 refused, 0 script errors.
+
+### 10.104 Round 227 (tuning) - the arm-everything button without a wheel (2026-12-24)
+
+**Request:** user (2026-12-24): "Please fix" (the button appeared only after one unit with an ability was selected alone).
+
+**Change** (`docs/WH3_round227_all_button.md`): the mod asks the game for the battle panel itself, so the button shows for
+any selection that owns an ability of ours, the whole army included. No trigger, roster or trigger-text change.
+
+**Proof:** harness 225, every section, 8,892 checks / 0 failures, RED on the pre-round files, every build gate passed, the
+cast trace matches apart from the 3 probe casts. Test pack md5 c62834a1... Not seen in game yet. NO workbook.
