@@ -9027,3 +9027,19 @@ the release script apart from the 3 probe casts. NO workbook (the roster and eve
 **NOT SEEN IN GAME on the patched build.** NOT CHECKED: the game's own Lua library (a changed battle call would
 show as errors in the first battle's log). The release pack was NOT rebuilt: the Workshop still carries round 223
 with the pre-patch tables.
+
+### 10.102 Round 225 (tuning, read-only) - the live reads, proven in a battle (2026-12-24)
+
+**Request:** user (2026-12-24): expand the mod with Memreader Plus, to read every unit's stats live and to know when an
+ability is ready instead of using the timer.
+
+**Found** (`docs/WH3_round225_live_reads.md`): Memreader Plus is not needed. The game's own interface objects answer
+both through `common.get_context_value`, for our units and the enemy's, selected or not, at about 9 microseconds per
+call. Checked against the unit cards on screen in a 40 v 40 battle. `CanCurrentlyPerform` agreed with the game's answer
+to all of the first 25 orders. A poll of the mod is 0.4 s of battle time, not 0.25 s: every duration counted in polls
+is 1.6 times too long.
+
+**Change:** a read-only probe in the test build (CTX_ log lines). No trigger, roster or cast change.
+
+**Proof:** harness 223 full suite 8,812 checks / 0 failures (once), RED on the pre-round file, every build gate passed.
+NO workbook, NO cast trace (the probe casts nothing and the release build removes it).

@@ -1,0 +1,11 @@
+== HARNESS 223 - section 0zz72: the round-225 context probe ==
+== [live] CX2. the probe off (the default) ==
+   OK   [live] CX2. the probe off (the default): the file loads
+== [live] CX1. the probe on, 41 polls ==
+   OK   [live] CX1. the probe on, 41 polls: the file loads
+== [live] CX3. the probe on, every read raises ==
+   OK   [live] CX3. the probe on, every read raises: the file loads
+   OK   [live] CX2: 0 EXPR, 0 STAT, 0 ABIL, 0 COST, 6 cast(s) (no CTX line)
+   OK   [live] CX1-RED: 0 EXPR, 0 STAT, 0 ABIL, 0 COST, 6 cast(s) (the pre-225 file writes none)
+checks: 4376, failures: 0
+HARNESS OK - all checks passed
