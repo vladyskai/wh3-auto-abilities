@@ -388,11 +388,16 @@ mod; `steam-workshop-research\references\rpfm-server-protocol.md` for the pack t
   LAST reviewer's finding E1 (VERIFIED in the code): a unit slower than 3 m/s can never be 'charging'
   (CHARGE_MIN_DISTANCE_M 12 and CHARGE_TIME_TO_CONTACT_S 4 need gap >= 12 and gap / speed <= 4): charge-only
   abilities never fire on slow foot units. A RULING IS NEEDED. Next battle from byte 1,052,150,771 (re-measure).
+- RELEASE PACK OF ROUND 228 BUILT (user 2026-12-25: 'Build it'): smart_ability_autocast.pack md5 ed39e84c... in the
+  game's data folder (copy archive/packs/smart_ability_autocast_round228_ed39e84c.pack), carries rounds 225-228.
+  WAITING: the user presses Update in TW Launcher (Legacy). Until he confirms, the Workshop carries round 224. THEN:
+  remove the local copy from the data folder, paste mod_source/workshop/change_notes_round228.txt and the new
+  mod_source/workshop/description.txt ('Known limits' removed: it said the game does not tell when an ability is ready).
 - ROUND 228 (2026-12-24, TUNING, TEST PACK INSTALLED: md5 996c5f7e..., UNTICKED; NO workbook; tracker 10.105;
   `docs\WH3_round227_all_button.md`, second part). ROUNDS 227-228 CONFIRMED IN GAME by Claude (screenshots, 40 v 40).
   Found there: the ALL button stayed after the selection was cleared while no selection event had come yet. BUILT:
   FOURTH.card_states (kept by read_tracked_card_states), FOURTH.all_targets drops the tracker unit when its card reads
-  unselected. Harness 226: 8,904 / 0. The RELEASE PACK WAS NOT REBUILT: the Workshop carries round 224.
+  unselected. Harness 226: 8,904 / 0. The release pack was built on 2026-12-25.
   LESSON: the desktop can change to 1440 x 1080 between two game starts, the game then draws black bars and old click
   positions are wrong (a blind click opened the user's campaign, nothing was saved or changed). tools\game_mouse.ps1
   -frame and game_shot.ps1 now allow for the bars. LOOK at the main menu before every click there, 'Continue Campaign'

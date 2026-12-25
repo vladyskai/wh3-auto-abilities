@@ -1,0 +1,8 @@
+Abilities are now cast on the game's own readiness, and the button next to the wheel is fixed.
+
+- The mod now reads from the game whether an ability is ready: recharge left, uses left, wind-up and running effect. Before, it counted the recharge itself. Recharge bonuses from a campaign are now taken into account, so an ability no longer waits longer than it has to.
+- If a cast is interrupted before it starts, the mod notices and orders it again.
+- Blasts and armour-piercing attacks now use the target's current armour and hit points in the battle, not fixed values. This also covers units the mod had no values for, such as the Steam Tank.
+- The button that switches every ability of the selected units now shows for any selection. Before, it stayed hidden until you had selected a single unit with an ability the mod covers.
+
+No ability was added or removed.

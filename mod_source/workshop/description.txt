@@ -45,9 +45,6 @@ The trigger follows what the ability does. A few examples:
 [*]Optional: with the Mod Configuration Tool installed, its settings page has a button that forgets the remembered M/A choices, and a checkbox that shows a green tick and a red cross on the badges instead of the letters A and M.
 [/list]
 
-[h2]Known limits[/h2]
-The game does not tell a mod when an ability is ready again. The mod counts the recharge itself, so with recharge bonuses from a campaign it can fire an ability a little later than it could.
-
 [h2]Feedback[/h2]
 Tell me which ability fired at the wrong moment, with the unit and the situation. Every trigger can be tuned.
 

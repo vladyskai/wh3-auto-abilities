@@ -45,4 +45,4 @@ cannot be read proves nothing, then the old rule holds. Nothing else changed.
   selected, gone again. No script error. Log: `archive/logs/battle_20261224_r227_r228_button.txt`.
 - Test pack md5 `996c5f7eabf5943efa2cda4e1ca84640`, installed, unticked in the launcher.
 
-**Not done.** No workbook (tuning round). The release pack was not rebuilt: the Workshop carries round 224.
+**Not done.** No workbook (tuning round). The release pack was built on 2026-12-25 (md5 `ed39e84c97c16baa2a201cf5c2293f25`), waiting for the upload.
