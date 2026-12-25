@@ -390,13 +390,16 @@ mod; `steam-workshop-research\references\rpfm-server-protocol.md` for the pack t
   abilities never fire on slow foot units. A RULING IS NEEDED. Next battle from byte 1,052,150,771 (re-measure).
 - WORKSHOP CARRIES ROUND 228 (user 2026-12-25: 'Updated'; Steam lists the new version, 22:31): release pack md5
   ed39e84c... (rounds 225-228), the local copy removed from the data folder (archive/packs/removed_from_game/).
-  CHANGE NOTES: ONE SENTENCE (user: 'just a few words ... that is too much and it feels like slop'). WAITING for the
-  user's yes: paste change_notes_round228.txt and description.txt ('Known limits' removed) into the Workshop page.
+  CHANGE NOTES: ONE SENTENCE (user: 'just a few words ... that is too much and it feels like slop'). The note
+  (change_notes_round228.txt) is live on the page. description.txt ('Known limits' removed) is NOT pasted yet, no yes.
 - SFO (Workshop 2792731173, subscribed here; tables read 2026-12-25, never seen in a battle by us): all of our 1,034
   keys still exist, SFO changes values on 812 of them (recharge 502, duration 617, uses 90, cast range 18, 6 of them
   shorter), makes 12 passive and adds 289 non-passive abilities the mod does not know (they stay manual). It ships no
   battle script and no hud_battle layout. The live reads cover recharge and uses, our ranges and tuning stay vanilla.
-  Radious: not subscribed, NOT CHECKED.
+- RADIOUS (Workshop parts 1-4: 2791750313, 2791750896, 2791750075, 2813892035, subscribed 2026-12-25; tables read,
+  never seen in a battle): all 1,034 keys exist, values changed on 761 (duration 552, uses 224, recharge 187, effect
+  range 5), NO cast range changed, no key made passive, 27 non-passive abilities the mod does not know (15 or more of
+  them spells), about 650 new units. No battle script, no hud_battle layout. Closer to the vanilla tables than SFO.
 - ROUND 228 (2026-12-24, TUNING, TEST PACK INSTALLED: md5 996c5f7e..., UNTICKED; NO workbook; tracker 10.105;
   `docs\WH3_round227_all_button.md`, second part). ROUNDS 227-228 CONFIRMED IN GAME by Claude (screenshots, 40 v 40).
   Found there: the ALL button stayed after the selection was cleared while no selection event had come yet. BUILT:
