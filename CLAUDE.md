@@ -388,11 +388,15 @@ mod; `steam-workshop-research\references\rpfm-server-protocol.md` for the pack t
   LAST reviewer's finding E1 (VERIFIED in the code): a unit slower than 3 m/s can never be 'charging'
   (CHARGE_MIN_DISTANCE_M 12 and CHARGE_TIME_TO_CONTACT_S 4 need gap >= 12 and gap / speed <= 4): charge-only
   abilities never fire on slow foot units. A RULING IS NEEDED. Next battle from byte 1,052,150,771 (re-measure).
-- RELEASE PACK OF ROUND 228 BUILT (user 2026-12-25: 'Build it'): smart_ability_autocast.pack md5 ed39e84c... in the
-  game's data folder (copy archive/packs/smart_ability_autocast_round228_ed39e84c.pack), carries rounds 225-228.
-  WAITING: the user presses Update in TW Launcher (Legacy). Until he confirms, the Workshop carries round 224. THEN:
-  remove the local copy from the data folder, paste mod_source/workshop/change_notes_round228.txt and the new
-  mod_source/workshop/description.txt ('Known limits' removed: it said the game does not tell when an ability is ready).
+- WORKSHOP CARRIES ROUND 228 (user 2026-12-25: 'Updated'; Steam lists the new version, 22:31): release pack md5
+  ed39e84c... (rounds 225-228), the local copy removed from the data folder (archive/packs/removed_from_game/).
+  CHANGE NOTES: ONE SENTENCE (user: 'just a few words ... that is too much and it feels like slop'). WAITING for the
+  user's yes: paste change_notes_round228.txt and description.txt ('Known limits' removed) into the Workshop page.
+- SFO (Workshop 2792731173, subscribed here; tables read 2026-12-25, never seen in a battle by us): all of our 1,034
+  keys still exist, SFO changes values on 812 of them (recharge 502, duration 617, uses 90, cast range 18, 6 of them
+  shorter), makes 12 passive and adds 289 non-passive abilities the mod does not know (they stay manual). It ships no
+  battle script and no hud_battle layout. The live reads cover recharge and uses, our ranges and tuning stay vanilla.
+  Radious: not subscribed, NOT CHECKED.
 - ROUND 228 (2026-12-24, TUNING, TEST PACK INSTALLED: md5 996c5f7e..., UNTICKED; NO workbook; tracker 10.105;
   `docs\WH3_round227_all_button.md`, second part). ROUNDS 227-228 CONFIRMED IN GAME by Claude (screenshots, 40 v 40).
   Found there: the ALL button stayed after the selection was cleared while no selection event had come yet. BUILT:
