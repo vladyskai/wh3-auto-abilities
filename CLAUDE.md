@@ -392,14 +392,25 @@ mod; `steam-workshop-research\references\rpfm-server-protocol.md` for the pack t
   ed39e84c... (rounds 225-228), the local copy removed from the data folder (archive/packs/removed_from_game/).
   CHANGE NOTES: ONE SENTENCE (user: 'just a few words ... that is too much and it feels like slop'). The note
   (change_notes_round228.txt) is live on the page. description.txt is live too ('Known limits' removed, 25 Dec 22:45).
-- SFO (Workshop 2792731173, subscribed here; tables read 2026-12-25, never seen in a battle by us): all of our 1,034
+- SFO (Workshop 2792731173, subscribed here; tables read 2026-12-25): all of our 1,034
   keys still exist, SFO changes values on 812 of them (recharge 502, duration 617, uses 90, cast range 18, 6 of them
   shorter), makes 12 passive and adds 289 non-passive abilities the mod does not know (they stay manual). It ships no
   battle script and no hud_battle layout. The live reads cover recharge and uses, our ranges and tuning stay vanilla.
-- RADIOUS (Workshop parts 1-4: 2791750313, 2791750896, 2791750075, 2813892035, subscribed 2026-12-25; tables read,
-  never seen in a battle): all 1,034 keys exist, values changed on 761 (duration 552, uses 224, recharge 187, effect
+- RADIOUS (Workshop parts 1-4: 2791750313, 2791750896, 2791750075, 2813892035, subscribed 2026-12-25; tables
+  read): all 1,034 keys exist, values changed on 761 (duration 552, uses 224, recharge 187, effect
   range 5), NO cast range changed, no key made passive, 27 non-passive abilities the mod does not know (15 or more of
   them spells), about 650 new units. No battle script, no hud_battle layout. Closer to the vanilla tables than SFO.
+- SFO AND RADIOUS TESTED IN BATTLE (night of 2026-12-25, test pack round 228, battles run by Claude, logs
+  archive\logs\battle_20261225_r228_radious.txt and _sfo.txt): Radious 6 battles, 85 different abilities, 227 orders
+  accepted, 4 refused. SFO 9 valid battles, 82 abilities, 242 accepted, 11 refused. 0 script errors, every refusal 'on
+  cooldown'. A random sample of cast reasons read sensibly. One oddity, cause NOT known: SFO's Ballistics Calibration on
+  a Master Engineer in a gyrocopter was accepted 3 times without a recharge starting. Next battle from byte 1,866,161,510.
+- TEST ARMIES (user 2026-12-25: 'you could select units that have abilities instead of randomly generating an army'):
+  tools\testarmy\mkarmy.py <van|sfo|rad> <faction> --write writes the game's own army file (last_setup_for_<faction>_
+  classic_large.army_setup) with the units and items that cover the most of our abilities, campaign.ps1 -own plays it.
+  Items: only randomly_dropped = true ones of set 'all' or the race's own, one wrong item seems to lose the hero all of
+  them (seen once). The enemy's army file is overwritten too. BACK UP army_setups and smart_ability_autocast_settings.txt
+  first and restore them after. Never bring the game to the front while it loads: the screen dropped to 800 x 600.
 - DO THE TRIGGERS STILL FIT (2026-12-25, tables only: the stats each key changes and their direction, damage, heal,
   target flags)? RADIOUS: all 1,034 keys keep every vanilla effect. SFO: 943 keep them all, 63 lose some, 16 keep none
   (e.g. Fury of Ulric and Grombrindal Has No Fear give melee stats there, no leadership), 12 are passive, 24 have other
