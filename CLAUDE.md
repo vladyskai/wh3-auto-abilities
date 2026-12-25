@@ -391,7 +391,7 @@ mod; `steam-workshop-research\references\rpfm-server-protocol.md` for the pack t
 - WORKSHOP CARRIES ROUND 228 (user 2026-12-25: 'Updated'; Steam lists the new version, 22:31): release pack md5
   ed39e84c... (rounds 225-228), the local copy removed from the data folder (archive/packs/removed_from_game/).
   CHANGE NOTES: ONE SENTENCE (user: 'just a few words ... that is too much and it feels like slop'). The note
-  (change_notes_round228.txt) is live on the page. description.txt ('Known limits' removed) is NOT pasted yet, no yes.
+  (change_notes_round228.txt) is live on the page. description.txt is live too ('Known limits' removed, 25 Dec 22:45).
 - SFO (Workshop 2792731173, subscribed here; tables read 2026-12-25, never seen in a battle by us): all of our 1,034
   keys still exist, SFO changes values on 812 of them (recharge 502, duration 617, uses 90, cast range 18, 6 of them
   shorter), makes 12 passive and adds 289 non-passive abilities the mod does not know (they stay manual). It ships no
@@ -400,6 +400,10 @@ mod; `steam-workshop-research\references\rpfm-server-protocol.md` for the pack t
   never seen in a battle): all 1,034 keys exist, values changed on 761 (duration 552, uses 224, recharge 187, effect
   range 5), NO cast range changed, no key made passive, 27 non-passive abilities the mod does not know (15 or more of
   them spells), about 650 new units. No battle script, no hud_battle layout. Closer to the vanilla tables than SFO.
+- DO THE TRIGGERS STILL FIT (2026-12-25, tables only: the stats each key changes and their direction, damage, heal,
+  target flags)? RADIOUS: all 1,034 keys keep every vanilla effect. SFO: 943 keep them all, 63 lose some, 16 keep none
+  (e.g. Fury of Ulric and Grombrindal Has No Fear give melee stats there, no leadership), 12 are passive, 24 have other
+  target flags (e.g. Stand Your Ground, the Enchanted Metallurgy keys). Nothing built for it.
 - ROUND 228 (2026-12-24, TUNING, TEST PACK INSTALLED: md5 996c5f7e..., UNTICKED; NO workbook; tracker 10.105;
   `docs\WH3_round227_all_button.md`, second part). ROUNDS 227-228 CONFIRMED IN GAME by Claude (screenshots, 40 v 40).
   Found there: the ALL button stayed after the selection was cleared while no selection event had come yet. BUILT:
