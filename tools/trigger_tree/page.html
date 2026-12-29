@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Ability trigger tree</title>
+<meta name="claude:search" content="A decision tree that turns the facts of a battle ability into the moment it should fire. Search an ability to see its path of yes and no answers, open the branches, read which abilities look inconsistent, and see what the tree suggests for abilities of two overhaul mods. Blue and white reference page.">
+<meta name="viewport" content="width=device-width">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#10131f,#e9ecf8);--dim:light-dark(#4d5570,#a3abc6);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#c9d2f2,#2b3557);--blue:light-dark(#1240e0,#8fa8ff);--hot:light-dark(#c2185b,#ff7fae);--strip:light-dark(#1240e0,#16245e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+header{background:var(--strip);color:#fff}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4.6vw,46px);max-width:20ch}h2{font-size:28px;margin-bottom:10px}h3{font-size:19px;line-height:1.25}
+header p{max-width:62ch;margin:14px 0 0}p{max-width:68ch}
+input,button,select{font:inherit;color:inherit}
+.find{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0}
+.find input{flex:1 1 280px;height:48px;padding:0 14px;border:0;border-radius:4px;background:#fff;color:#10131f}
+#hits{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);cursor:pointer;text-align:left}
+header .chip{background:transparent;color:#fff;border-color:#ffffff80}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.path{background:var(--zone)}.path ol{margin:14px 0 0;padding:0;list-style:none;columns:2 420px;column-gap:32px}
+.path li{break-inside:avoid;display:grid;grid-template-columns:44px 1fr;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.path li b{color:var(--dim);font-weight:600}.path li.y b{color:var(--hot)}.path li.y{font-weight:600}
+.ans{font-size:20px;margin:10px 0 0}.ans b{color:var(--blue)}
+.tree details{border-left:2px solid var(--line);margin:4px 0;padding-left:14px}.tree details[open]{border-color:var(--blue)}
+.tree summary{cursor:pointer;padding:9px 0;min-height:44px}
+.row{display:grid;grid-template-columns:1fr minmax(0,38%);gap:14px;padding:9px 0 9px 16px;border-top:1px solid var(--line)}
+.row button{background:none;border:0;padding:0;text-align:left;color:var(--blue);cursor:pointer;font-weight:600;min-height:28px}
+.n{color:var(--dim);font-size:14px;font-weight:400}.else{color:var(--dim)}
+.names{grid-column:1/-1;color:var(--dim);font-size:15px;margin:0;max-width:none}
+.finds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:28px 40px;margin-top:22px}
+.finds article{border-top:3px solid var(--blue);padding-top:12px}.finds dl{display:grid;grid-template-columns:92px 1fr;gap:6px 10px;margin:12px 0 0}
+dt{color:var(--dim)}dd{margin:0}.finds .rec{font-weight:600}
+.zone{background:var(--zone)}.bar{display:flex;height:34px;border-radius:4px;overflow:hidden;margin:8px 0 4px;max-width:760px;color:#fff;font-size:14px}
+.bar i{font-style:normal;display:grid;place-items:center;white-space:nowrap}.h{background:#1240e0}.m{background:#5a6795}.l{background:#c2185b}
+table{border-collapse:collapse;width:100%;margin-top:14px}th,td{text-align:left;padding:8px 10px 8px 0;border-top:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}th{color:var(--dim);font-weight:600}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.tabs [aria-pressed=true]{background:var(--strip);color:#fff}
+@media(max-width:600px){.row{grid-template-columns:1fr;gap:2px;padding-left:8px}.tree details{padding-left:8px}table{font-size:14px}}
+</style></head><body>
+<header class="band"><div class="in"><h1>One tree picks the trigger</h1>
+<p>It asks plain questions about what an ability does and ends at the moment to fire it. For @OK@ of the mod's @KEYS@ abilities (@PCT@%) it lands on the trigger the mod already uses. It was written with those abilities in view. On abilities it has never seen, expect about 7 in 10: a tree built by the computer got 71% right on abilities that were kept from it.</p>
+<div class="find"><input id="q" type="search" placeholder="Search an ability, for example Stand Your Ground" aria-label="Search an ability"></div><div id="hits"></div></div></header>
+<section class="band path"><div class="in"><h2 id="pn"></h2><p class="ans" id="pa"></p><ol id="pl"></ol></div></section>
+<section class="band"><div class="in"><h2>@FN@ abilities that look inconsistent</h2><p>Abilities with the same effects as others, but another trigger. Cases you ruled on yourself are left out. Nothing is changed until you say so.</p><div class="finds" id="fi"></div></div></section>
+<section class="band zone"><div class="in"><h2>The whole tree</h2><p>Read each level from top to bottom and stop at the first question answered yes. The numbers count the mod's abilities that end there. Press a trigger to see them.</p><div class="tree" id="tr"></div></div></section>
+<section class="band"><div class="in"><h2>Abilities the mod does not know yet</h2><p>What the tree suggests for active abilities added by SFO and Radious. High means an ability with the same effects already has this trigger. Medium means the tree is right on at least 9 of 10 known abilities at that trigger. Low means look at it first.</p>
+<div class="tabs" id="tb"></div><div id="nb"></div><table><thead><tr><th>Ability key in the mod</th><th>Suggested moment</th><th>Trust</th></tr></thead><tbody id="nt"></tbody></table></div></section>
+<script>
+{const D=/*DATA*/null;
+const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),N=D.nodes,S=t=>'fire '+(D.sen[t]||t);
+const at={},up={};D.ab.forEach((a,i)=>(at[a[2]]??=[]).push(i));N.forEach((n,i)=>{if(n.length>1){up[n[1]]=[i,1];up[n[2]]=[i,0]}});
+const cnt=i=>N[i].length<2?(at[i]||[]).length:cnt(N[i][1])+cnt(N[i][2]),names=l=>[...new Set(l.map(i=>D.ab[i][0]))].join(', ');
+const show=(name,leaf,trig,note)=>{let p=[],i=leaf;while(up[i]){p.unshift([N[up[i][0]][0],up[i][1]]);i=up[i][0]}
+ $('pn').textContent=name;const t=N[leaf][0];$('pa').innerHTML='The tree says: <b>'+E(S(t))+'</b>.'+(trig&&trig!==t?' The mod does something else today: <b>'+E(S(trig))+'</b>.':trig?' The mod does the same.':E(note||''));
+ $('pl').innerHTML=p.map(([q,y])=>`<li class="${y?'y':''}"><b>${y?'Yes':'No'}</b><span>${E(q)}</span></li>`).join('')};
+const leaf=i=>{const t=N[i][0],l=at[i]||[];return `<span><button data-l="${i}" aria-expanded="false">${E(S(t))}</button> <span class="n">${l.length}</span></span>`};
+const draw=i=>{let h='';while(N[i].length>1){const [q,y,n]=N[i],Y=N[y].length<2,L=N[n].length<2;
+ if(Y)h+=`<div class="row"><span>${E(q)}</span>${leaf(y)}</div>`;
+ else h+=`<details data-n="${y}"><summary>${E(q)} <span class="n">${cnt(y)}</span></summary></details>`;
+ i=n}
+ return h+`<div class="row"><span class="else">None of these</span>${leaf(i)}</div>`};
+$('tr').innerHTML=draw(0);
+$('tr').addEventListener('toggle',e=>{const d=e.target;if(d.open&&!d.dataset.f){d.dataset.f=1;d.insertAdjacentHTML('beforeend',draw(+d.dataset.n))}},true);
+$('tr').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;const r=b.closest('.row'),o=r.querySelector('.names');if(o){o.remove();b.setAttribute('aria-expanded',false);return}
+ b.setAttribute('aria-expanded',true);const p=document.createElement('p');p.className='names';p.textContent=names(at[b.dataset.l]||[])||'None of the known abilities.';r.append(p)});
+$('fi').innerHTML=D.finds.map(f=>`<article><h3>${E(f.title)}</h3><dl><dt>Which</dt><dd>${E(f.names.join(', '))}</dd><dt>Now</dt><dd>${E(f.now)}</dd><dt>Look-alikes</dt><dd>${E(f.other)}</dd><dt>Why</dt><dd>${E(f.why)}</dd><dt>I suggest</dt><dd class="rec">${E(f.rec)}</dd></dl></article>`).join('');
+const pick=i=>{const a=D.ab[i];show(a[0],a[2],a[1])};
+const seek=()=>{const q=$('q').value.trim().toLowerCase();const l=q?D.ab.map((a,i)=>[a[0],i]).filter(a=>a[0].toLowerCase().includes(q)):['Stand Your Ground','Deadly Onslaught','Flesh to Stone','Fiery Ring of Thori'].map(n=>[n,D.ab.findIndex(a=>a[0]===n)]).filter(a=>a[1]>=0);
+ $('hits').innerHTML=l.slice(0,12).map(([n,i])=>`<button class="chip" data-i="${i}">${E(n)}</button>`).join('')+(q&&!l.length?'<span>No ability of the mod has that in its name.</span>':'')+(l.length>12?`<span>and ${l.length-12} more</span>`:'')};
+$('q').addEventListener('input',seek);$('hits').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)pick(+b.dataset.i)});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter')$('hits').querySelector('button')?.click()});seek();pick(D.ab.findIndex(a=>a[0]==='Stand Your Ground'));
+const M={sfo:'SFO',rad:'Radious'},tab=m=>{$('tb').innerHTML=Object.keys(M).map(k=>`<button class="chip" id="t-${k}" data-m="${k}" aria-pressed="${k===m}">${M[k]}, ${D.new[k].length} abilities</button>`).join('');
+ const l=D.new[m],c={high:0,medium:0,low:0};l.forEach(r=>c[r[2]==='check'?'low':r[2]]++);
+ $('nb').innerHTML='<div class="bar">'+Object.entries(c).filter(x=>x[1]).map(([k,n])=>`<i class="${k[0]}" style="width:${100*n/l.length}%">${n} ${k}</i>`).join('')+'</div>';
+ $('nt').innerHTML=l.map(r=>`<tr><td>${E(r[0])}</td><td>${E(S(r[1]||'none'))}</td><td>${E(r[2]==='check'?'low':r[2])}</td></tr>`).join('')};
+$('tb').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)tab(b.dataset.m)});tab('sfo');}
+</script></body></html>

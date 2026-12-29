@@ -16,8 +16,8 @@ trigger evaluator for each entry, and casts when the evaluator says fire.
   Workshop build stands down while it is loaded. It was a Movie pack, which the game always loads) and installed as
   `zz_test_deadly_onslaught.pack` in
   `C:\Program Files (x86)\Steam\steamapps\common\Total War WARHAMMER III\data\`
-- Installed build: md5 `996c5f7eabf5943efa2cda4e1ca84640`
-  (round 228, 2026-12-24: the arm-everything button leaves with the selection). RPFM packs are not byte-reproducible: compare contents, not the md5. Always re-measure instead of trusting this line.
+- Installed build: md5 `e425645eca12ab20bb75c004d257d5d3`
+  (round 229, 2026-12-30: no doubled support casts). RPFM packs are not byte-reproducible: compare contents, not the md5. Always re-measure instead of trusting this line.
 - Game data: `gamedata\wh3\` inside the project (named once in `tools\gamedata_paths.py`;
   regenerate from the installed game with `tools\extract_gamedata.py`). NEVER read or write
   game data, harness inputs or check lists under Windows Temp: Temp cleanup emptied parts of it
@@ -162,7 +162,7 @@ RPFM drives the packing over a WebSocket on port 45127.
 ```
 cd C:/Users/vlady/Desktop/WH3_mod/tools/rpfm && ./rpfm_server.exe   # background, then wait
 sleep 4
-cd C:/Users/vlady/Desktop/WH3_mod/tools && uv run --quiet --with websockets --with lupa python ../mod_source/releases/20261224_allbutton2_harness226/build_and_install228.py 2>&1 | tail -12
+cd C:/Users/vlady/Desktop/WH3_mod/tools && uv run --quiet --with websockets --with lupa python ../mod_source/releases/20261230_nodouble_harness227/build_and_install229.py 2>&1 | tail -12
 ```
 
 - Expect `installed md5 <hash>` and `IDENTICAL True`. The server exits itself after
@@ -194,7 +194,7 @@ uv run --with lupa python tools/run_harness.py mod_source/releases/<round>/harne
   harness against the pre-change source (or the annotated copy) with `--red <live.lua>
   <ann.lua>`, confirm the failure text matches what the user saw in battle, then run GREEN on
   the fixed source. A green suite that never went red proves nothing.
-- **Sign-off rounds run the FULL suite** (harness226: 8,904 checks; `uv run --with lupa python tools/run_harness_split.py <harness> <scratch dir> 5` runs every section in parallel, 44 s) and produce a workbook
+- **Sign-off rounds run the FULL suite** (harness227: 8,946 checks; `uv run --with lupa python tools/run_harness_split.py <harness> <scratch dir> 5` runs every section in parallel, 44 s) and produce a workbook
   version. **Tuning rounds run only the affected harness section** (the user approved this
   split), and you must state plainly that the full suite and workbook were skipped and what
   that leaves unverified. Never imply a full suite ran.
@@ -263,6 +263,11 @@ uv run --with lupa python tools/run_harness.py mod_source/releases/<round>/harne
   high (closing rule, Loons). NOT retuned: a ruling is needed.
 - type() of a battle unit is the main_units key: 143 units have a different land_units key and miss every table keyed on
   land_units (Steam Tank, Royal Altdorf Gryphites).
+- STANCES, proven in game 2026-12-30: one stance ends the other, clicking the active one again ends it, IsActive and the
+  live stats follow (user reopened them that day, for exploration only: options in docs/WH3_round229_no_doubling.md).
+  Switching one off from the script is not tested. No read tells which enemy a unit fights.
+- HEALING LEFT = MaxHealthPercentCanReplenish - HealthPercent (0.75 at the start, only real healing lowers it, lowest seen
+  0.32, never seen at 0). A unit's running effects: ActiveEffectList(true).JoinString(AbilityContext.RecordKey, ";").
 - STANCES are never automated for now (user, 2026-11-01): a stance chooser that weighs the unit's
   mutually exclusive stances is last priority. Round 131 removed the 9 that were automated.
 - Field counts describe the user's orders in that battle (e.g. a character he sent into melee
@@ -388,6 +393,18 @@ mod; `steam-workshop-research\references\rpfm-server-protocol.md` for the pack t
   LAST reviewer's finding E1 (VERIFIED in the code): a unit slower than 3 m/s can never be 'charging'
   (CHARGE_MIN_DISTANCE_M 12 and CHARGE_TIME_TO_CONTACT_S 4 need gap >= 12 and gap / speed <= 4): charge-only
   abilities never fire on slow foot units. A RULING IS NEEDED. Next battle from byte 1,052,150,771 (re-measure).
+- ROUND 229 (2026-12-30, TUNING, TEST PACK INSTALLED: md5 e425645e..., UNTICKED; NO workbook; tracker 10.106;
+  `docs/WH3_round229_no_doubling.md`). USER: "It would be a good improvement. Build it." BUILT: FOURTH.ally_free (a unit that
+  holds the effect, or got the same order less than 5 counted seconds + wind-up ago, is skipped) in every trigger that
+  picks one of our units. Harness 227: 8,946 / 0. Four battles: 67 of 68 orders accepted, 0 errors, no doubled cast
+  (Restock!, Blood Sacrifice, Pilgrimage of Skulls not seen casting). The RELEASE PACK WAS NOT BUILT. IRRELEVANT by the
+  user's ruling: testing charges in scripted battles, measuring battles with the mod on and off. WAITING FOR RULINGS: the 28
+  discrepancies (groups A to D), the stances (options A to C). Next battle from byte 1,917,984,114 (re-measure).
+- THE TRIGGER TREE (2026-12-30): tools/trigger_tree/ (facts.py, tree.py, twins.py, newmods.py, make_page.py), page
+  docs/trigger_tree.html, artifact https://claude.ai/artifact/2jGqGzfRzeZAGdmBMTBWMq. 94.8% of our keys get the trigger they
+  have. Use it for a new ability's PROPOSAL (the user still rules). tools/stance_model.py scores the stances.
+- TEST BATTLES: campaign.ps1 / next.ps1 now work at any screen size, mkcustom.py <faction> <file.json> --write builds a chosen
+  army. After a night of tests: restore army_setups and the settings file, untick the test pack, dispmode.ps1 -reset.
 - WORKSHOP CARRIES ROUND 228 (user 2026-12-25: 'Updated'; Steam lists the new version, 22:31): release pack md5
   ed39e84c... (rounds 225-228), the local copy removed from the data folder (archive/packs/removed_from_game/).
   CHANGE NOTES: ONE SENTENCE (user: 'just a few words ... that is too much and it feels like slop'). The note

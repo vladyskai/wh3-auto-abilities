@@ -9079,3 +9079,18 @@ counts. No trigger, roster or trigger-text change.
 
 **Proof:** harness 226, every section, 8,904 checks / 0 failures, RED on the round-227 files, the cast trace matches apart
 from the 3 probe casts, confirmed in a second battle. Test pack md5 996c5f7e... NO workbook.
+
+### 10.106 Round 229 (tuning) - no doubled support casts (2026-12-30)
+
+**Request:** user (2026-12-30): "It would be a good improvement. Build it."
+
+**Change** (`docs/WH3_round229_no_doubling.md`): an ability cast on one of our units skips a unit that already has its
+effect, or that another caster was just ordered to give it to, and takes the next best unit. No roster or trigger-text
+change.
+
+**Proof:** harness 227, every section, 8,946 checks / 0 failures, RED on the pre-round files, every build gate passed, the
+cast trace matches apart from the 3 probe casts. Test pack md5 e425645e... Four battles: 68 orders, 67 accepted, 1 refused
+"on cooldown", 0 script errors, no doubled cast of Cold-Blooded or Immortal Will. NO workbook.
+
+**Also in the document:** 28 keys whose trigger differs from their look-alikes (groups A to D) and the stance options.
+Both wait for the user's rulings.

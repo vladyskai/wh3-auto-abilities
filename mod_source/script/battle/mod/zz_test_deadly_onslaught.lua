@@ -9288,11 +9288,11 @@ end
 
 function FOURTH.evaluate_self_or_ally_charge(unit, routing)
 	if routing then return nil end
-	if FOURTH.unit_charging(unit) then return "the caster is charging, cast on self" end
+	if FOURTH.unit_charging(unit) and FOURTH.ally_free(unit) then return "the caster is charging, cast on self" end   -- ROUND 229
 	local r = FOURTH.ab_pick_ally(unit, routing, "charging")
 	if r then return r end   -- the reading copy's picker answers false, the live one nil
 	local ok, m = pcall(function() return unit:is_in_melee() end)
-	if ok and m == true then return "the caster is in melee, cast on self" end
+	if ok and m == true and FOURTH.ally_free(unit) then return "the caster is in melee, cast on self" end   -- ROUND 229
 	return nil
 end
 
@@ -9454,7 +9454,7 @@ function FOURTH.ah_pick(unit, routing)
 	local reach = FOURTH.ah_range_m
 	local best, best_hp, best_gap = nil, nil, nil
 	local self_hp = FOURTH.health_pct(unit)
-	if type(self_hp) == "number" and self_hp <= 75 then
+	if type(self_hp) == "number" and self_hp <= 75 and FOURTH.ally_free(unit) then   -- ROUND 229
 		best, best_hp, best_gap = unit, self_hp, 0
 	end
 	local self_id = tostring(unit:unique_ui_id())
@@ -9463,7 +9463,7 @@ function FOURTH.ah_pick(unit, routing)
 		if other ~= nil and other ~= unit and other:number_of_men_alive() > 0 then
 			if tostring(other:unique_ui_id()) ~= self_id and not unit_is_routing(other) then
 				local hp = FOURTH.health_pct(other)
-				if type(hp) == "number" and hp <= 75 then
+				if type(hp) == "number" and hp <= 75 and FOURTH.ally_free(other) then   -- ROUND 229
 					local gap = FOURTH.ab_ally_gap(unit, other)
 					if reach == nil or gap == nil or gap <= reach then
 						if best == nil or (type(best_hp) == "number" and hp < best_hp) then
@@ -10027,7 +10027,8 @@ function FOURTH.evaluate_wavering_ally_range(unit, routing)
 			if other ~= nil and other ~= unit and other:number_of_men_alive() > 0 then
 				if tostring(other:unique_ui_id()) ~= self_id
 					and not unit_is_routing(other)
-					and FOURTH.wavering(other) == true and FOURTH.ab_atarget_ok(other) then   -- ROUND 180
+					and FOURTH.wavering(other) == true and FOURTH.ab_atarget_ok(other)   -- ROUND 180
+					and FOURTH.ally_free(other) then   -- ROUND 229
 					local gap = FOURTH.wa_ally_gap(unit, other)
 					if (gap == nil) or (gap <= bound) then
 						if best_ally == nil then
@@ -10131,7 +10132,7 @@ function FOURTH.evaluate_blood_sacrifice(unit, routing)
 			if other ~= nil and other ~= unit and other:number_of_men_alive() > 0 then
 				if tostring(other:unique_ui_id()) ~= self_id and not unit_is_routing(other) then
 					local hp = FOURTH.health_pct(other)
-					if type(hp) == "number" and hp <= 75 then
+					if type(hp) == "number" and hp <= 75 and FOURTH.ally_free(other) then   -- ROUND 229
 						local gap = FOURTH.bs_ally_gap(unit, other)
 						if (gap == nil) or (gap <= FOURTH.BLOOD_SACRIFICE_RANGE_M) then
 							if best_ally == nil or (type(best_hp) == "number" and hp < best_hp) then
@@ -12287,7 +12288,7 @@ function FOURTH.ab_pick_ally(unit, routing, family)
 			if other ~= nil and other ~= unit and other:number_of_men_alive() > 0 then
 				if tostring(other:unique_ui_id()) ~= self_id
 					and (family == "routing" or not unit_is_routing(other))   -- ROUND 174: Iron-Handed Captain
-					and FOURTH.ab_filter_ok(other) then
+					and FOURTH.ab_filter_ok(other) and FOURTH.ally_free(other) then   -- ROUND 229
 					local eligible = false
 					local hp = nil
 					local val = nil
@@ -15197,7 +15198,7 @@ end
 
 function FOURTH.evaluate_self_or_ally_shooting(unit, routing)
 	if routing then return nil end
-	if FOURTH.shooting_past_cast_point(unit) then
+	if FOURTH.shooting_past_cast_point(unit) and FOURTH.ally_free(unit) then   -- ROUND 229
 		return "the caster is shooting past its cast point, cast on self"
 	end
 	return FOURTH.ab_pick_ally(unit, routing, "shooting")
@@ -15263,8 +15264,8 @@ end
 function FOURTH.evaluate_melee_or_shooting_self_or_ally(unit, routing)
 	if routing then return nil end
 	local r = FOURTH.evaluate_in_melee_self(unit, routing)
-	if r ~= nil then return r .. ", cast on self" end
-	if FOURTH.shooting_past_cast_point(unit) then
+	if r ~= nil and FOURTH.ally_free(unit) then return r .. ", cast on self" end   -- ROUND 229
+	if FOURTH.shooting_past_cast_point(unit) and FOURTH.ally_free(unit) then   -- ROUND 229
 		return "the caster is shooting past its cast point, cast on self"
 	end
 	return FOURTH.ab_pick_ally(unit, routing, "fighting")
@@ -19275,14 +19276,14 @@ end
 function FOURTH.evaluate_recharging_in_reach(unit, routing)
 	if routing then return nil end
 	local n = FOURTH.recharging_count(unit)
-	if n >= 1 then return string.format("%d of the caster's abilities recharging, cast on self", n) end
+	if n >= 1 and FOURTH.ally_free(unit) then return string.format("%d of the caster's abilities recharging, cast on self", n) end   -- ROUND 229
 	return FOURTH.ab_pick_ally(unit, routing, "recharging")
 end
 
 function FOURTH.evaluate_melee_self_or_ally(unit, routing)
 	if routing then return nil end
 	local ok, m = pcall(function() return unit:is_in_melee() end)
-	if ok and m == true and not FOURTH.ab_no_self then return "the caster is in melee, cast on self" end   -- ROUND 198
+	if ok and m == true and not FOURTH.ab_no_self and FOURTH.ally_free(unit) then return "the caster is in melee, cast on self" end   -- ROUND 198, 229
 	return FOURTH.ab_pick_ally(unit, routing, "melee")
 end
 
@@ -19480,7 +19481,7 @@ function FOURTH.ah_pick_where(unit, routing, test)
 	local reach = FOURTH.ah_range_m
 	local best, best_hp, best_gap = nil, nil, nil
 	local self_hp = FOURTH.health_pct(unit)
-	if type(self_hp) == "number" and self_hp <= 75 and test(unit) then
+	if type(self_hp) == "number" and self_hp <= 75 and test(unit) and FOURTH.ally_free(unit) then   -- ROUND 229
 		best, best_hp, best_gap = unit, self_hp, 0
 	end
 	local self_id = tostring(unit:unique_ui_id())
@@ -19489,7 +19490,7 @@ function FOURTH.ah_pick_where(unit, routing, test)
 		if other ~= nil and other ~= unit and other:number_of_men_alive() > 0 then
 			if tostring(other:unique_ui_id()) ~= self_id and not unit_is_routing(other) then
 				local hp = FOURTH.health_pct(other)
-				if type(hp) == "number" and hp <= 75 and test(other) then
+				if type(hp) == "number" and hp <= 75 and test(other) and FOURTH.ally_free(other) then   -- ROUND 229
 					local gap = FOURTH.ab_ally_gap(unit, other)
 					if reach == nil or gap == nil or gap <= reach then
 						if best == nil or (type(best_hp) == "number" and hp < best_hp) then
@@ -19709,6 +19710,27 @@ function FOURTH.ctx_abils(id, unit, side, t, now)
 		end
 	end
 end
+-- ROUND 229 (user 2026-12-30: "We should test if this is possible"): how much health a unit can still regain
+function FOURTH.ctx_heal(id, side, t)
+	local s = "hp=" .. FOURTH.ctx_text(FOURTH.ctx_get(id, "HealthPercent"))
+		.. " value=" .. FOURTH.ctx_text(FOURTH.ctx_get(id, "HealthValue"))
+		.. " max=" .. FOURTH.ctx_text(FOURTH.ctx_get(id, "HealthMax"))
+		.. " can_replenish=" .. FOURTH.ctx_text(FOURTH.ctx_get(id, "MaxHealthPercentCanReplenish"))
+		.. " rate=" .. FOURTH.ctx_text(FOURTH.ctx_get(id, "HealthReplenishRateBase"))
+		.. " power=" .. FOURTH.ctx_text(FOURTH.ctx_get(id, "HealingPower"))
+		.. " men=" .. FOURTH.ctx_text(FOURTH.ctx_get(id, "NumEntities")) .. "/"
+		.. FOURTH.ctx_text(FOURTH.ctx_get(id, "NumEntitiesInitial"))
+	local fx = FOURTH.ctx_text(FOURTH.ctx_get(id, FOURTH.EFFECT_KEYS_EXPR))
+	FOURTH.ctx.heal = FOURTH.ctx.heal or {}
+	if FOURTH.ctx.heal[id] ~= s then
+		FOURTH.ctx.heal[id] = s
+		log("CTX_HEAL t=" .. t .. " side=" .. side .. " id=" .. tostring(id) .. " " .. s)
+	end
+	if FOURTH.ctx.heal["fx" .. tostring(id)] ~= fx then
+		FOURTH.ctx.heal["fx" .. tostring(id)] = fx
+		log("CTX_FX t=" .. t .. " side=" .. side .. " id=" .. tostring(id) .. " " .. fx)
+	end
+end
 function FOURTH.ctx_live(id, side, t)
 	local parts = {}
 	local names = { "FatigueState", "MoraleState", "IsForceRampage", "IsOutOfControl", "IsFiringMissiles",
@@ -19769,6 +19791,7 @@ function FOURTH.ctx_probe(tick)
 			if (i % 8) == c.turn then
 				FOURTH.ctx_stats(id, e.side, t)
 				FOURTH.ctx_live(id, e.side, t)
+				FOURTH.ctx_heal(id, e.side, t)
 				if e.side == "E" then FOURTH.ctx_abils(id, e.u, "E", t, now) end
 			end
 		end
@@ -21604,7 +21627,7 @@ end
 
 function FOURTH.evaluate_self_or_ally_fire_melee(unit, routing)
 	if routing then return nil end
-	if not FOURTH.ab_no_self and (FOURTH.in_melee_now(unit) or FOURTH.under_fire(unit)) then   -- ROUND 198
+	if not FOURTH.ab_no_self and FOURTH.ally_free(unit) and (FOURTH.in_melee_now(unit) or FOURTH.under_fire(unit)) then   -- ROUND 198, 229
 		return "the caster is in melee or under missile fire, cast on self"
 	end
 	local r = FOURTH.ab_pick_ally(unit, routing, "value_under_fire")
@@ -24439,6 +24462,57 @@ function FOURTH.def_of(e, tab)
 end
 
 -- ============================================================================
+-- ROUND 229 - NO DOUBLED SUPPORT CAST (user 2026-12-30: "It would be a good improvement. Build it."). Field: in one
+-- battle eight heroes cast Cold-Blooded on the same unit within a second and the game kept ONE effect.
+--   FOURTH.ally_free(u)   may the CURRENT entry be cast on this unit of ours? No, while the unit carries an effect of
+--                         one of the entry's keys (the game's own effect list), and no, for ALLY_GIVEN_S counted
+--                         seconds (and the entry's wind-up) after another cast of the same entry was ordered at it.
+-- Every picker that chooses one of our units asks it, so the next best unit is taken, or nothing is cast.
+-- An unreadable effect list proves nothing: only the mod's own orders count then.
+-- ============================================================================
+FOURTH.ALLY_GIVEN_S = 5
+FOURTH.EFFECT_KEYS_EXPR = 'ActiveEffectList(true).JoinString(AbilityContext.RecordKey, ";")'
+FOURTH.ally_given = {}      -- unit id -> { marker -> the poll until which our last order on it counts }
+FOURTH.effect_cache = {}    -- unit id -> { tick, set of ability keys whose effect is on the unit }
+function FOURTH.effects_on(id)
+	local c = FOURTH.effect_cache[id]
+	if c ~= nil and c.tick == tick_count then return c.set end
+	local set = nil
+	local text = FOURTH.live_read(tonumber(id) or id, FOURTH.EFFECT_KEYS_EXPR)
+	if type(text) == "string" then
+		set = {}
+		for k in string.gmatch(text, "[^;]+") do set[k] = true end
+	end
+	FOURTH.effect_cache[id] = { tick = tick_count, set = set }
+	return set
+end
+function FOURTH.ally_free(u)
+	local mk, keys = FOURTH.eg_marker, FOURTH.rc_self_keys
+	if mk == nil or keys == nil then return true end
+	local id = nil
+	pcall(function() id = tostring(u:unique_ui_id()) end)
+	if id == nil then return true end
+	local given = FOURTH.ally_given[id]
+	if given ~= nil and given[mk] ~= nil and tick_count < given[mk] then return false end
+	local on = FOURTH.effects_on(id)
+	if on ~= nil then
+		for i = 1, #keys do
+			if on[keys[i]] then return false end
+		end
+	end
+	return true
+end
+-- an order of <ability> was accepted on this unit of ours
+function FOURTH.note_given(u, ability)
+	local id = nil
+	pcall(function() id = tostring(u:unique_ui_id()) end)
+	if id == nil then return end
+	if FOURTH.ally_given[id] == nil then FOURTH.ally_given[id] = {} end
+	FOURTH.ally_given[id][ability.marker] = tick_count
+		+ math.floor((FOURTH.ALLY_GIVEN_S + (ability.wind_up_s or 0)) * 1000 / POLL_MS + 0.5)
+end
+
+-- ============================================================================
 -- ROUND 220 - NO EVALUATOR CALL WHILE THE CAST CANNOT GO OUT (field: the evaluators cost 61 ms of every second with
 -- 40 units and 37 active abilities). The three cases below are the ones in which FOURTH.try_pair did nothing with the
 -- evaluator's answer: (1) a counted recharge is running (a multi-use ability), unless the selected unit's button
@@ -24621,6 +24695,7 @@ function FOURTH.try_pair(script_unit, unit, ability, ui_id, ability_key, reason,
 				-- and drop it after the loop (never mid-iteration).
 				-- "cooling" is the engine's cooldown refusal:
 				-- arm or extend this pair's cooldown hold.
+				local given_to = FOURTH.cast_target or FOURTH.ah_chosen or unit   -- ROUND 229
 				local outcome = attempt_activation(script_unit, unit, ready_key, reason,
 					ui_id, ability.marker, quiet, FOURTH.cast_target)
 				if outcome == "gone" then
@@ -24650,6 +24725,7 @@ function FOURTH.try_pair(script_unit, unit, ability, ui_id, ability_key, reason,
 					-- a real fire ends the cooldown episode
 					FOURTH.note_own_order(ready_key)   -- ROUND 209: the game will report this order back
 					FOURTH.live_note(ui_id, ability)   -- ROUND 226: until the game shows that it took
+					FOURTH.note_given(given_to, ability)   -- ROUND 229: no second hero casts it on the same unit
 					FOURTH.rescan_soon(tostring(ui_id))   -- ROUND 210: the cast may be a transformation
 					-- ROUND 130: Restock! - the refilled ally is skipped by every caster
 					-- for RESTOCK_CLAIM_S, so two casters never refill it twice.

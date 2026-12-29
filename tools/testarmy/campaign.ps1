@@ -9,7 +9,8 @@ public class KC { [DllImport("user32.dll")] public static extern void keybd_even
     System.Threading.Thread.Sleep(60); keybd_event(0x41,0x1E,2,UIntPtr.Zero); System.Threading.Thread.Sleep(60); keybd_event(0x11,0x1D,2,UIntPtr.Zero); } }
 '@
 function Px($x, $y) { $b = New-Object System.Drawing.Bitmap 1, 1; $g = [System.Drawing.Graphics]::FromImage($b)   # frame 1456 x 819
-  $g.CopyFromScreen([int]($x * 1600 / 1456), [int]($y * 900 / 819), 0, 0, (New-Object System.Drawing.Size 1, 1)); $c = $b.GetPixel(0, 0); $g.Dispose(); $b.Dispose(); $c }
+  $S0 = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $gh = $S0.Width * 9 / 16   # the game's 16:9 picture, black bars above and below on a taller screen
+  $g.CopyFromScreen([int]($x * $S0.Width / 1456), [int](($S0.Height - $gh) / 2 + $y * $gh / 819), 0, 0, (New-Object System.Drawing.Size 1, 1)); $c = $b.GetPixel(0, 0); $g.Dispose(); $b.Dispose(); $c }
 $LOG = 'C:\Program Files (x86)\Steam\steamapps\common\Total War WARHAMMER III\zz_test_deadly_onslaught_log.txt'
 function LogSize { (Get-Item $LOG).Length }
 function LogHas([long]$from, [string]$text) {   # does the log hold this text after byte 'from'
@@ -23,13 +24,14 @@ function SetupScreen { $n = 0; foreach ($q in @(640,772), @(655,789), @(800,772)
 function Shot($n) { & "$t\game_shot.ps1" "$s\$n.png" | Out-Null }
 function Click($x, $y, $w) { & "$t\game_click.ps1" -x $x -y $y -wait $w | Out-Null }
 function March {   # right-click the red dot nearest the middle of the green ones on the minimap
-  $w = 140; $h = 137; $b = New-Object System.Drawing.Bitmap $w, $h; $g = [System.Drawing.Graphics]::FromImage($b)
-  $g.CopyFromScreen(1458, 40, 0, 0, (New-Object System.Drawing.Size $w, $h)); $r = @(); $gx = 0; $gy = 0; $gn = 0
+  $S0 = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $k = $S0.Width / 1600; $oy = ($S0.Height - $S0.Width * 9 / 16) / 2
+  $w = [int](140 * $k); $h = [int](137 * $k); $b = New-Object System.Drawing.Bitmap $w, $h; $g = [System.Drawing.Graphics]::FromImage($b)
+  $g.CopyFromScreen([int](1458 * $k), [int]($oy + 40 * $k), 0, 0, (New-Object System.Drawing.Size $w, $h)); $r = @(); $gx = 0; $gy = 0; $gn = 0
   for ($y = 2; $y -lt $h - 2; $y += 2) { for ($x = 2; $x -lt $w - 2; $x += 2) { $c = $b.GetPixel($x, $y)
       if ($c.R -gt 170 -and $c.G -lt 60 -and $c.B -lt 60) { $r += , @($x, $y) } elseif ($c.G -gt 180 -and $c.B -lt 90 -and $c.R -gt 100) { $gx += $x; $gy += $y; $gn++ } } }
   $g.Dispose(); $b.Dispose(); if ($r.Count -eq 0 -or $gn -eq 0) { return }
   $gx /= $gn; $gy /= $gn; $best = $null; $bd = 1e9; foreach ($q in $r) { $d = [math]::Pow($q[0] - $gx, 2) + [math]::Pow($q[1] - $gy, 2); if ($d -lt $bd) { $bd = $d; $best = $q } }
-  & "$t\game_click.ps1" -x ([int]((1458 + $best[0]) * 1456 / 1600)) -y ([int]((40 + $best[1]) * 819 / 900)) -right -wait 300 | Out-Null
+  & "$t\game_click.ps1" -x ([int]((1458 + $best[0] / $k) * 1456 / 1600)) -y ([int]((40 + $best[1] / $k) * 819 / 900)) -right -wait 300 | Out-Null
 }
 $n = 0; $script:off = [long]1250530578
 foreach ($it in $list.Split(',')) {
@@ -38,7 +40,7 @@ foreach ($it in $list.Split(',')) {
   if (-not (Get-Process Warhammer3 -ErrorAction SilentlyContinue)) { "GAME NOT RUNNING before $it"; break }
   if ($resume -and $n -eq 1) { $script:off = LogSize } else {
   for ($i = 0; $i -lt 30 -and -not (SetupScreen); $i++) {
-    if ([System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Width -ne 1600) { & "$t\game_click.ps1" -front -wait 4000 | Out-Null; continue }
+    if ([System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Width -lt 1400) { & "$t\game_click.ps1" -front -wait 4000 | Out-Null; continue }
     if ($i % 3 -eq 0) { Click 730 513 4500 } elseif ($i % 3 -eq 1) { Click 726 724 4500 } else { Click 727 63 3000 }
   }
   if (-not (SetupScreen)) { Shot 'fail'; "no setup screen before $it"; break }

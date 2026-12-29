@@ -18,7 +18,7 @@ function LogHas([long]$from, [string]$text) {   # does the log hold this text af
 if (-not $keep -and -not $loading) { & "$s\setrace.ps1" -slot P -race $p -noauto:$own -shot "$s\army_$p.png"; & "$s\setrace.ps1" -slot E -race $e }
 $off = LogSize
 function StillSetup { $n = 0; foreach ($q in @(640,772), @(655,789), @(800,772), @(815,789)) { $b = New-Object System.Drawing.Bitmap 1, 1; $g = [System.Drawing.Graphics]::FromImage($b)
-  $g.CopyFromScreen([int]($q[0] * 1600 / 1456), [int]($q[1] * 900 / 819), 0, 0, (New-Object System.Drawing.Size 1, 1)); $c = $b.GetPixel(0, 0); $g.Dispose(); $b.Dispose(); if ($c.R -gt 100 -and $c.R -gt 1.6 * $c.G) { $n++ } }; $n -ge 3 }
+  $S0 = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $gh = $S0.Width * 9 / 16; $g.CopyFromScreen([int]($q[0] * $S0.Width / 1456), [int](($S0.Height - $gh) / 2 + $q[1] * $gh / 819), 0, 0, (New-Object System.Drawing.Size 1, 1)); $c = $b.GetPixel(0, 0); $g.Dispose(); $b.Dispose(); if ($c.R -gt 100 -and $c.R -gt 1.6 * $c.G) { $n++ } }; $n -ge 3 }
 if (-not $loading) { for ($k = 0; $k -lt 4; $k++) { & "$t\game_click.ps1" -x 726 -y 781 -wait 5000 | Out-Null; if (-not (StillSetup)) { break }; "start press $($k + 1) did not take" } }
 $ok = $false; for ($i = 0; $i -lt 70; $i++) { if (LogHas $off 'phase change seen: Deployment') { $ok = $true; break }; Start-Sleep -Milliseconds 700 }
 "deployment screen: $ok after $i checks"
