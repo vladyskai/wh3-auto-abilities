@@ -35,9 +35,9 @@ our units, everything aimed at the enemy.
 
 **healing left = that number minus the current health.**
 
-Every unit starts with 75% of its health as healing left. Damage does not change it, only real healing uses it up. The
+Every unit starts with 75% of its health as healing left (for a unit of many soldiers the number never shows above 100%). Damage does not change it, only real healing uses it up. The
 lowest seen in two battles was 32% (vampires after about 330 seconds). No unit was seen at 0, so what a heal does there is
-not proven. Nothing is built.
+not proven. Built in round 230 (`WH3_round230_heal_limit.md`).
 
 ## 3. CREATED: the trigger tree
 
@@ -48,11 +48,11 @@ not proven. Nothing is built.
 - New abilities it can propose a trigger for: 174 in SFO (17 high, 97 medium, 59 low confidence, 1 to check) and 27 in
   Radious (9 high, 15 medium, 3 low). Proposals only.
 
-### Discrepancies found (28 keys, checked against the tracker and the review documents, NOTHING changed)
+### Discrepancies found (27 keys, checked against the tracker and the review documents, NOTHING changed)
 
 | Group | Abilities | Today | Look-alikes | Proposal |
 |---|---|---|---|---|
-| A (17) | Elixirs of Iron Skin, Puissance and Venom, Bastion's Defenders, Blood Lust x2, Cascading Fire Cloak, Elixir of Might, Enhanced Skavenbrew, Flesh to Stone, Hellish Vigour Upgraded, Hysterical Frenzy, Pha's Protection, Predatory Instincts, Rune of Thungni, Scroll of Shielding, Skavenbrew | Cast only on the caster, although the game lets them go on any ally in 100 to 200 m. The tracker says "cast on self for now (nearest-ally picker later)", and that later never came | the 11 keys with the ally arm | the ally arm: the caster or an ally in melee, the more valuable one |
+| A (16, corrected in round 230: Hellish Vigour Upgraded already had the ally arm) | Elixirs of Iron Skin, Puissance and Venom, Bastion's Defenders, Blood Lust x2, Cascading Fire Cloak, Elixir of Might, Enhanced Skavenbrew, Flesh to Stone, Hysterical Frenzy, Pha's Protection, Predatory Instincts, Rune of Thungni, Scroll of Shielding, Skavenbrew | Cast only on the caster, although the game lets them go on any ally in 100 to 200 m. The tracker says "cast on self for now (nearest-ally picker later)", and that later never came | the 11 keys with the ally arm | the ally arm: the caster or an ally in melee, the more valuable one |
 | B (5) | Plaguefather's Oration, Stand or Die!, The Wintertooth Crown, Undeath Resurgent, Axe of Men | Leadership buffs that are blocked exactly while the caster wavers | Stand Your Ground, Hunter's Call | fire on wavering too |
 | C (3) | Banner of Hellfire, The Bane Spear, The Nordland Runefang | 35 m damage areas that wait for the caster's own melee | the enemy_melee_near group | fire when an enemy in melee is in the area |
 | D (3) | Apocalyptic Charge, Ferocious Battle Howl, Locus of Swiftness | Charge areas that look only at the caster | the aura_charge_only group | fire when any of our units in the area charges |

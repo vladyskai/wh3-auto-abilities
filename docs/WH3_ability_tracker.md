@@ -9094,3 +9094,15 @@ cast trace matches apart from the 3 probe casts. Test pack md5 e425645e... Four 
 
 **Also in the document:** 28 keys whose trigger differs from their look-alikes (groups A to D) and the stance options.
 Both wait for the user's rulings.
+
+### 10.107 Round 230 (tuning) - a pure heal skips a unit with no healing left (2026-12-31)
+
+**Request:** user (2026-12-31): "Implement it anyways please."
+
+**Change** (`docs/WH3_round230_heal_limit.md`): the 24 abilities that do nothing but heal skip one of our units that has
+less than 1% of its health left to regain. No roster or trigger-text change.
+
+**Proof:** harness 228, every section, 9,006 checks / 0 failures, RED on the pre-round files, every build gate passed. Test
+pack md5 2f266d28... NOT seen in a battle. NO workbook.
+
+**Correction:** Hellish Vigour Upgraded already had the ally arm (round 199), so group A of round 229 is 16 keys, not 17.

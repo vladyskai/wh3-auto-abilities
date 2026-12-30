@@ -16,8 +16,8 @@ trigger evaluator for each entry, and casts when the evaluator says fire.
   Workshop build stands down while it is loaded. It was a Movie pack, which the game always loads) and installed as
   `zz_test_deadly_onslaught.pack` in
   `C:\Program Files (x86)\Steam\steamapps\common\Total War WARHAMMER III\data\`
-- Installed build: md5 `e425645eca12ab20bb75c004d257d5d3`
-  (round 229, 2026-12-30: no doubled support casts). RPFM packs are not byte-reproducible: compare contents, not the md5. Always re-measure instead of trusting this line.
+- Installed build: md5 `2f266d2857cfa8c25a10cfed129b0e94`
+  (round 230, 2026-12-31: pure heals skip a unit with no healing left). RPFM packs are not byte-reproducible: compare contents, not the md5. Always re-measure instead of trusting this line.
 - Game data: `gamedata\wh3\` inside the project (named once in `tools\gamedata_paths.py`;
   regenerate from the installed game with `tools\extract_gamedata.py`). NEVER read or write
   game data, harness inputs or check lists under Windows Temp: Temp cleanup emptied parts of it
@@ -162,7 +162,7 @@ RPFM drives the packing over a WebSocket on port 45127.
 ```
 cd C:/Users/vlady/Desktop/WH3_mod/tools/rpfm && ./rpfm_server.exe   # background, then wait
 sleep 4
-cd C:/Users/vlady/Desktop/WH3_mod/tools && uv run --quiet --with websockets --with lupa python ../mod_source/releases/20261230_nodouble_harness227/build_and_install229.py 2>&1 | tail -12
+cd C:/Users/vlady/Desktop/WH3_mod/tools && uv run --quiet --with websockets --with lupa python ../mod_source/releases/20261231_heallimit_harness228/build_and_install230.py 2>&1 | tail -12
 ```
 
 - Expect `installed md5 <hash>` and `IDENTICAL True`. The server exits itself after
@@ -194,7 +194,7 @@ uv run --with lupa python tools/run_harness.py mod_source/releases/<round>/harne
   harness against the pre-change source (or the annotated copy) with `--red <live.lua>
   <ann.lua>`, confirm the failure text matches what the user saw in battle, then run GREEN on
   the fixed source. A green suite that never went red proves nothing.
-- **Sign-off rounds run the FULL suite** (harness227: 8,946 checks; `uv run --with lupa python tools/run_harness_split.py <harness> <scratch dir> 5` runs every section in parallel, 44 s) and produce a workbook
+- **Sign-off rounds run the FULL suite** (harness228: 9,006 checks; `uv run --with lupa python tools/run_harness_split.py <harness> <scratch dir> 5` runs every section in parallel, 44 s) and produce a workbook
   version. **Tuning rounds run only the affected harness section** (the user approved this
   split), and you must state plainly that the full suite and workbook were skipped and what
   that leaves unverified. Never imply a full suite ran.
@@ -393,12 +393,19 @@ mod; `steam-workshop-research\references\rpfm-server-protocol.md` for the pack t
   LAST reviewer's finding E1 (VERIFIED in the code): a unit slower than 3 m/s can never be 'charging'
   (CHARGE_MIN_DISTANCE_M 12 and CHARGE_TIME_TO_CONTACT_S 4 need gap >= 12 and gap / speed <= 4): charge-only
   abilities never fire on slow foot units. A RULING IS NEEDED. Next battle from byte 1,052,150,771 (re-measure).
-- ROUND 229 (2026-12-30, TUNING, TEST PACK INSTALLED: md5 e425645e..., UNTICKED; NO workbook; tracker 10.106;
+- ROUND 230 (2026-12-31, TUNING, TEST PACK INSTALLED: md5 2f266d28..., UNTICKED; NO workbook; tracker 10.107;
+  `docs/WH3_round230_heal_limit.md`). USER: "Implement it anyways please." BUILT: FOURTH.heal_spent (healing left below
+  FOURTH.HEAL_LEFT_MIN 1%, asked only at or below 75% health) in FOURTH.ally_free, evaluate_ushoran_health and
+  evaluate_heal_ground_best, only for the 24 GENERATED pure heals (tools/gen_pure_heal_keys.py). MaxHealthPercentCanReplenish
+  is capped at 1 for a unit of many soldiers (1.75 for a single model). NOT SEEN IN BATTLE: grep 'HEAL LIMIT'.
+  THE 27 DISCREPANCIES: the user goes group by group, ability by ability, group A first (16 keys: Hellish Vigour Upgraded
+  already had the ally arm). An empty shell variable writes to the shell's root: set paths in EVERY call.
+- ROUND 229 (2026-12-30, TUNING, TEST PACK e425645e..., replaced by round 230; NO workbook; tracker 10.106;
   `docs/WH3_round229_no_doubling.md`). USER: "It would be a good improvement. Build it." BUILT: FOURTH.ally_free (a unit that
   holds the effect, or got the same order less than 5 counted seconds + wind-up ago, is skipped) in every trigger that
   picks one of our units. Harness 227: 8,946 / 0. Four battles: 67 of 68 orders accepted, 0 errors, no doubled cast
   (Restock!, Blood Sacrifice, Pilgrimage of Skulls not seen casting). The RELEASE PACK WAS NOT BUILT. IRRELEVANT by the
-  user's ruling: testing charges in scripted battles, measuring battles with the mod on and off. WAITING FOR RULINGS: the 28
+  user's ruling: testing charges in scripted battles, measuring battles with the mod on and off. WAITING FOR RULINGS: the 27
   discrepancies (groups A to D), the stances (options A to C). Next battle from byte 1,917,984,114 (re-measure).
 - THE TRIGGER TREE (2026-12-30): tools/trigger_tree/ (facts.py, tree.py, twins.py, newmods.py, make_page.py), page
   docs/trigger_tree.html, artifact https://claude.ai/artifact/2jGqGzfRzeZAGdmBMTBWMq. 94.8% of our keys get the trigger they

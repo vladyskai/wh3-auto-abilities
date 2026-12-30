@@ -31,7 +31,7 @@ FIND = [
          why="In October you approved these with the words “cast on self for now (nearest-ally picker later)”. That second step was never built for them. A hero standing behind the line never uses them, although an ally 100 to 200 m away could have the buff.",
          rec="Caster or ally in melee, the more valuable one (the ally rule of round 199, already in the mod).",
          names=["Alchemist's Elixir of Iron Skin", "Alchemist's Elixir of Puissance", "Alchemist's Elixir of Venom", "Bastion's Defenders", "Blood Lust", "Cascading Fire Cloak", "Elixir of Might",
-                "Enhanced Skavenbrew", "Flesh to Stone", "Hellish Vigour Upgraded", "Hysterical Frenzy", "Pha's Protection", "Predatory Instincts", "Rune of Thungni", "Scroll of Shielding", "Skavenbrew"]),
+                "Enhanced Skavenbrew", "Flesh to Stone", "Hysterical Frenzy", "Pha's Protection", "Predatory Instincts", "Rune of Thungni", "Scroll of Shielding", "Skavenbrew"]),
     dict(title="Leadership and unbreakable buffs that wait while the unit wavers",
          now="in melee, but not while wavering", other="Stand Your Ground, Hunter's Call and Grombrindal Has No Fear also fire on wavering",
          why="They raise leadership or make units unbreakable, and the current trigger blocks them exactly when a unit starts to waver. The three look-alikes have the same effects and fire when the caster or a nearby ally is in melee or wavering.",
